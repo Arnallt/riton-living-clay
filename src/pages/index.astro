@@ -1,0 +1,457 @@
+---
+import { u } from '../url';
+import Page from '../layouts/Page.astro';
+import { contact, offer } from '../data';
+import film from '../film.json';
+
+const talk = `mailto:${contact.email}?subject=RITON%20first%20cohort`;
+const f = (i: number, v = 0, w = 640) => u(`/film/f${String(i).padStart(2, '0')}_${v}-${w}.webp`);
+// last exposure of each chapter's transformation: the held key poses
+const keyOf = (ch: number) => film.frames.map((x, i) => ({ ...x, i })).filter((x) => x.ch === ch && x.key)[0].i;
+const K = [0, 1, 2, 3, 4].map(keyOf);
+// what the clay looks like when each chapter is held: used as the stage's accessible name and the no-JS stills
+const poses = [
+  'A pale, hand-worked lump of clay resting on the page, smooth and unmarked.',
+  'The same lump with five separate thumb presses in its top, each holding its own pigment: ochre, rust or umber.',
+  'The lump after a palm has smoothed across it: the presses are filled in, leaving faint smears of colour.',
+  'Many new shallow presses gather on the top of the lump, overlapping, each keeping its own colour at its centre.',
+  'The presses have been worked into one hollow, like a pinch pot. Thumb marks ring its pale inner wall, each with a small dab of its own colour; the floor is one even terracotta disc.',
+];
+const steps = [
+  {
+    title: 'Someone describes what’s happening.',
+    body: 'In their own words, in a chat that may ask a follow-up question. Their team and seniority go with what they write. Their work email is kept separately.',
+  },
+  {
+    title: 'Others do the same, across teams.',
+    body: 'Each submission is stored apart from the writer’s email. No manager or HR lead is shown one.',
+  },
+  {
+    title: 'Each week, RITON looks across all of them.',
+    body: 'Anthropic’s AI models analyse the week’s submissions together, across team, seniority, category and manager.',
+  },
+];
+---
+<Page
+  title="RITON — your people know what’s going wrong. RITON shows you the pattern."
+  description="Employees describe what’s happening at work in their own words, with their sign-in email stored separately. RITON finds the patterns across what they write and gives leaders a short weekly list of findings, each with a plan and an owner."
+  nav={{ how: '#kept', trust: '#trust' }}
+>
+  <!-- phones always get 640 px exposures (data and decode cost); sizes here mirrors the plate's width -->
+  <link slot="head" rel="preload" as="image" type="image/webp" imagesrcset={`${f(0, 0, 640)} 640w, ${f(0, 0, 1100)} 1100w`}
+    imagesizes="(max-width: 52rem) 200px, (max-width: 72rem) 46vw, 56vw" fetchpriority="high" />
+
+  <div class="film" data-film data-frames={JSON.stringify(film.frames.map((x) => [x.ch, x.variants]))} data-aspect={film.aspect}>
+    <!-- The stage: one clay object for the whole page. Scroll sets which exposure it shows; between
+         scrolls it keeps a small, stepped life of its own. Purely visual: every word is in the chapters. -->
+    <div class="stage">
+      <div class="plate" data-plate>
+        <canvas class="plate__canvas" role="img" aria-label={poses[0]} data-canvas></canvas>
+        <img class="plate__first" src={f(0, 0, 1100)} srcset={`${f(0, 0, 640)} 640w, ${f(0, 0, 1100)} 1100w`}
+          sizes="(max-width: 52rem) 200px, (max-width: 72rem) 46vw, 56vw" alt="" fetchpriority="high" data-first />
+      </div>
+    </div>
+
+    <!-- 0 · Opening ------------------------------------------------------------>
+    <section class="ch ch--open" data-ch="0" aria-labelledby="hero-title">
+      <div class="ch__text">
+        <p class="label">Employee intelligence, every week</p>
+        <h1 id="hero-title" class="h1">Your people know what’s going wrong. <em>RITON shows you the pattern.</em></h1>
+        <p class="lede">Employees describe what’s happening at work in their own words, with their sign-in email stored separately. RITON finds the patterns across what they write and gives leaders a short weekly list of findings, each with a plan and an owner.</p>
+        <div class="actions">
+          <a class="btn" href={talk}>Talk to us about the first cohort</a>
+          <a class="textlink" href="#marks">See how it works</a>
+        </div>
+      </div>
+      <img class="ch__still" src={f(K[0])} alt={poses[0]} width="640" loading="lazy" />
+    </section>
+
+    <!-- I · Every experience leaves a mark -------------------------------------->
+    <section id="marks" class="ch ch--left" data-ch="1" aria-labelledby="marks-title">
+      <div class="ch__text">
+        <p class="label"><span class="num">I</span> Impressions</p>
+        <h2 id="marks-title" class="h2">Every week, people notice what’s going wrong.</h2>
+        <p class="lede">A hand-off that keeps slipping. A decision nobody explained. A meeting that keeps moving. Each one leaves a mark on someone, somewhere in the organisation.</p>
+      </div>
+      <img class="ch__still" src={f(K[1])} alt={poses[1]} width="640" loading="lazy" />
+    </section>
+
+    <!-- II · Smoothed over ------------------------------------------------------->
+    <section class="ch ch--left" data-ch="2" aria-labelledby="missed-title">
+      <div class="ch__text">
+        <p class="label"><span class="num">II</span> Smoothed over</p>
+        <h2 id="missed-title" class="h2">Most of it gets smoothed over before it reaches you.</h2>
+        <ul class="plain" role="list">
+          <li><h3 class="h3">The annual survey</h3><p class="muted">averages it out. By the time the results arrive, the problems have moved on.</p></li>
+          <li><h3 class="h3">The town hall</h3><p class="muted">hears what’s safe to say in front of everyone.</p></li>
+          <li><h3 class="h3">The exit interview</h3><p class="muted">hears it after the person has already gone.</p></li>
+        </ul>
+      </div>
+      <img class="ch__still" src={f(K[2])} alt={poses[2]} width="640" loading="lazy" />
+    </section>
+
+    <!-- III · Kept --------------------------------------------------------------->
+    <section id="kept" class="ch ch--right" data-ch="3" aria-labelledby="kept-title">
+      <div class="ch__text">
+        <p class="label"><span class="num">III</span> How RITON works</p>
+        <h2 id="kept-title" class="h2">RITON gives each one a place to land.</h2>
+        <ol class="steps" role="list">
+          {steps.map((s, i) => (
+            <li><span class="label">0{i + 1}</span><h3 class="h3">{s.title}</h3><p class="muted">{s.body}</p></li>
+          ))}
+        </ol>
+      </div>
+      <img class="ch__still" src={f(K[3])} alt={poses[3]} width="640" loading="lazy" />
+    </section>
+
+    <!-- IV · The pattern ---------------------------------------------------------->
+    <section class="ch ch--right ch--pattern" data-ch="4" aria-labelledby="pattern-title">
+      <div class="ch__text">
+        <p class="label"><span class="num">IV</span> What leaders receive</p>
+        <h2 id="pattern-title" class="h2">Where submissions gather, a finding forms.</h2>
+        <p class="lede">Leaders get a short, prioritised list of findings, each with a root cause, a three-step plan, an owner, a timeline and an urgency. They see findings, not the individual submissions behind them. Plans are recommendations for your managers to weigh up.</p>
+        <article class="finding" aria-labelledby="finding-title">
+          <header class="finding__top">
+            <span class="label">Finding 01</span>
+            <span class="finding__urgency">High urgency</span>
+          </header>
+          <h3 id="finding-title" class="finding__title">Design and engineering are working to different clocks.</h3>
+          <dl class="finding__dl">
+            <div><dt class="label">Root cause</dt><dd>Design reviews are booked after sprint planning, so feedback arrives once the work is already committed.</dd></div>
+            <div><dt class="label">Plan</dt><dd><ol>
+              <li>Move design review ahead of sprint planning.</li>
+              <li>Agree one shared definition of “ready”.</li>
+              <li>Check the change after two sprints.</li>
+            </ol></dd></div>
+            <div class="finding__half"><dt class="label">Owner</dt><dd>Head of Engineering</dd></div>
+            <div class="finding__half"><dt class="label">Timeline</dt><dd>Next two sprints</dd></div>
+          </dl>
+          <p class="finding__note">Illustrative example. Real findings depend on what your teams submit.</p>
+        </article>
+        <ul class="plain plain--two" role="list">
+          <li><h3 class="h3">A health score and an executive summary</h3><p class="muted">A read on the organisation that week, for leadership.</p></li>
+          <li><h3 class="h3">An outcomes feed for employees</h3><p class="muted">When managers mark an action, employees see it in their outcomes feed.</p></li>
+        </ul>
+      </div>
+      <img class="ch__still" src={f(K[4])} alt={poses[4]} width="640" loading="lazy" />
+    </section>
+
+    <!-- Trust: the clay steps aside ----------------------------------------------->
+    <section id="trust" class="ch ch--trust" data-ch="5" aria-labelledby="trust-title">
+      <div class="ch__text trust">
+        <div class="trust__head">
+          <p class="label">Handle with care</p>
+          <h2 id="trust-title" class="h2">What happens to what you write.</h2>
+          <p class="lede">RITON only works if people can be honest. Here, plainly, is what’s kept, who sees what, and where it goes.</p>
+        </div>
+        <dl class="ledger">
+          <div><dt>Kept with what you write</dt><dd>Your team, seniority level, a mood rating, a category and a timestamp. They’re what let RITON find patterns across teams.</dd></div>
+          <div><dt>Kept separately</dt><dd>Your work email, used to sign you in. RITON’s data processing agreement says it’s stored in a separate table with no direct link to what you write.</dd></div>
+          <div><dt>What managers see</dt><dd>Findings drawn from patterns across several submissions. Never an individual submission.</dd></div>
+          <div><dt>Where it goes</dt><dd>Stored in UK and EU data centres. What you write, with team and seniority information, is processed by Anthropic’s AI models in the US. RITON’s data processing agreement says names and email addresses aren’t included and the content isn’t kept afterwards.</dd></div>
+          <div><dt>How long it’s kept</dt><dd>What you write is deleted automatically 12 months after you submit it; backups are kept for up to 30 days. Findings drawn from it are kept for your employer’s subscription plus 30 days.</dd></div>
+        </dl>
+        <div class="limits">
+          <h3 class="h3">What we won’t claim</h3>
+          <p>We don’t call RITON completely anonymous. On a small team, details and timing can point to a person, so it helps to describe the pattern rather than a single incident.</p>
+          <p>RITON’s privacy policy also lists planned features that aren’t live, including individual-level analysis where employee numbers allow, and performance reviews. Nothing on this page describes them.</p>
+          <a class="textlink" href={contact.legal}>Read the privacy policy, terms and DPA</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Close ---------------------------------------------------------------------->
+    <section class="ch ch--close" data-ch="6" aria-labelledby="close-title">
+      <div class="ch__text">
+        <h2 id="close-title" class="h2">What would your teams say this week?</h2>
+        <p class="lede">{offer.cohort} Opening offer: {offer.headline.toLowerCase()}; on the monthly plan, the first three months are paid upfront. Terms are confirmed at checkout or in your order.</p>
+        <div class="actions">
+          <a class="btn" href={talk}>Talk to us about the first cohort</a>
+          <a class="textlink" href={contact.signIn}>Already using RITON? Sign in</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  /* ---- the stage ---------------------------------------------------------------- */
+  .film { position: relative; }
+  .stage { display: none; }
+  :global(.js) .stage {
+    display: block; position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .plate { position: absolute; left: 0; top: 0; width: var(--pw, 50vw); aspect-ratio: var(--aspect, 1.2); transform-origin: 50% 50%; }
+  .plate__canvas, .plate__first { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .plate__first { object-fit: contain; }
+  .plate.ready .plate__first { display: none; }
+
+  /* ---- chapters ----------------------------------------------------------------- */
+  .ch { position: relative; z-index: 1; max-width: var(--max); margin: 0 auto; padding: 0 var(--gut);
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .ch__text { display: grid; gap: 1.4rem; align-content: start; }
+  .ch__still { display: none; }
+  .num { font: 400 1.1rem/1 var(--serif); letter-spacing: 0; color: var(--ink); margin-right: .7em; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: .4rem; }
+  .plain { margin: .6rem 0 0; padding: 0; display: grid; gap: 1.3rem; }
+  .plain li { display: grid; gap: .2rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  .steps { margin: .6rem 0 0; padding: 0; display: grid; gap: 1.4rem; }
+  .steps li { display: grid; gap: .35rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+
+  .ch--open { min-height: calc(100vh - var(--chrome)); min-height: calc(100svh - var(--chrome)); align-items: center; }
+  .ch--open .ch__text { grid-column: 1 / span 5; padding: 2rem 0 6rem; }
+  .ch--open .h1 em { font-style: normal; color: var(--steel); display: block; margin-top: .12em; }
+  .ch--left, .ch--right { min-height: 165vh; padding-top: 32vh; padding-bottom: 20vh; }
+  .ch--left .ch__text { grid-column: 1 / span 5; }
+  .ch--right .ch__text { grid-column: 8 / span 5; }
+  .ch--pattern { padding-bottom: 30vh; }
+  .ch--trust { padding-top: 40vh; padding-bottom: 10vh; }
+  .ch--trust .ch__text { grid-column: 1 / span 8; }
+  /* the stage pins to the film's last screen, so the close must be exactly one screen: pot above, words below */
+  .ch--close { height: 100vh; height: 100svh; min-height: 40rem; padding-top: 0; padding-bottom: 0; align-content: end; }
+  .ch--close .ch__text { padding-bottom: clamp(2.5rem, 7vh, 5rem); }
+  .ch--close .ch__text { grid-column: 3 / span 8; justify-items: center; text-align: center; }
+  .ch--close .lede { margin: 0 auto; }
+
+  /* finding: reused from the earlier direction, with the pattern's own colour as the rule */
+  .finding { display: grid; gap: 1.1rem; margin-top: .8rem; background: var(--bone); padding: clamp(1.4rem, 2.5vw, 2rem); border-top: 3px solid var(--terra); }
+  .finding__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .finding__urgency { font: 600 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); background: var(--ink); padding: .45rem .6rem; border-radius: 2px; }
+  .finding__title { font: 400 clamp(1.5rem, 1.2rem + .9vw, 2.1rem)/1.1 var(--serif); }
+  .finding__dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  .finding__dl dd { margin: .3rem 0 0; }
+  .finding__dl ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+  .finding__dl > div:not(.finding__half) { grid-column: 1 / -1; }
+  .finding__note { font-size: .8125rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+  .trust { gap: 2.5rem; }
+  .trust__head { display: grid; gap: 1.25rem; }
+  .ledger { margin: 0; display: grid; }
+  .ledger > div { display: grid; grid-template-columns: minmax(9rem, 2fr) 5fr; gap: 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--rule); }
+  .ledger dt { font-weight: 650; }
+  .ledger dd { margin: 0; }
+  .limits { display: grid; gap: 1rem; background: var(--stone); padding: 1.75rem; border-left: 3px solid var(--steel); max-width: 40rem; }
+
+  /* ---- without JS: each chapter carries a still of its key pose ------------------- */
+  :global(html:not(.js)) .ch__still { display: block; grid-column: 7 / span 6; grid-row: 1; width: 100%; height: auto; align-self: start; position: sticky; top: 12vh; }
+  :global(html:not(.js)) .ch--right .ch__still { grid-column: 1 / span 6; }
+  :global(html:not(.js)) .ch--left, :global(html:not(.js)) .ch--right { min-height: 0; padding: 6rem var(--gut); }
+  :global(html:not(.js)) .ch--close { padding-top: 6rem; min-height: 0; }
+
+  @media (max-width: 64rem) {
+    .ch--left .ch__text, .ch--right .ch__text { grid-column: span 6; }
+    .ch--right .ch__text { grid-column: 7 / span 6; }
+    .ch--trust .ch__text { grid-column: 1 / span 9; }
+  }
+
+  /* ---- phones: the clay plays in the top of the screen; text arrives on paper below -- */
+  @media (max-width: 52rem) {
+    .ch { display: block; }
+    .ch--open { min-height: 0; padding-top: 36svh; }
+    .ch--open .ch__text { padding: 0 0 3rem; }
+    .ch--left, .ch--right, .ch--trust { min-height: 0; padding-top: 88svh; padding-bottom: 0; }
+    .ch--close { height: auto; min-height: 100svh; padding-top: 62svh; }
+    .ch--close .ch__text { justify-items: start; text-align: left; }
+    :global(.js) .ch__text { position: relative; padding-bottom: 3rem; }
+    :global(.js) .ch:not(.ch--open):not(.ch--close) .ch__text::before {
+      content: ''; position: absolute; z-index: -1; inset: -4.5rem calc(var(--gut) * -1) 0;
+      background: linear-gradient(to bottom, transparent, var(--bone) 4.5rem);
+    }
+    :global(.js) .ch--open .ch__text::before, :global(.js) .ch--close .ch__text::before {
+      content: ''; position: absolute; z-index: -1; inset: -3.5rem calc(var(--gut) * -1) 0;
+      background: linear-gradient(to bottom, transparent, var(--bone) 3.5rem);
+    }
+    .ledger > div { grid-template-columns: 1fr; gap: .3rem; }
+    :global(html:not(.js)) .ch__still { margin-top: 2rem; }
+    :global(html:not(.js)) .ch--left, :global(html:not(.js)) .ch--right, :global(html:not(.js)) .ch--trust, :global(html:not(.js)) .ch--open { padding-top: 3rem; }
+  }
+</style>
+
+<script>
+  import { u } from '../url';
+  // Stop-motion stage. Scroll position is the source of truth for the narrative (which exposure);
+  // the stage walks toward it one exposure at a time at 12 fps, the way the film was shot. When
+  // nothing is moving it shows small "boil" variants of the same exposure — re-handled, re-lit by a
+  // hair — on an irregular, slow beat. No requestAnimationFrame loop: timers run only while something
+  // changes, stop when the tab is hidden, and the clay comes to rest after a while untouched.
+  const film = document.querySelector<HTMLElement>('[data-film]')!;
+  const plate = film.querySelector<HTMLElement>('[data-plate]')!;
+  const canvas = film.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+  const ctx = canvas.getContext('2d')!;
+  const frames: [number, number][] = JSON.parse(film.dataset.frames!); // [chapter, variants]
+  const aspect = +film.dataset.aspect!;
+  const chapters = [...film.querySelectorAll<HTMLElement>('[data-ch]')];
+  const poses = [...film.querySelectorAll<HTMLImageElement>('.ch__still')].map((i) => i.alt);
+  plate.style.setProperty('--aspect', String(aspect));
+
+  // Beats: one per exposure, then still exposures of the final pose while the composition steps aside
+  // for the trust chapter and back for the close.
+  const last = frames.length - 1;
+  type Beat = { img: number; ch: number };
+  const beats: Beat[] = frames.map(([ch], i) => ({ img: i, ch }));
+  for (let i = 0; i < 5; i++) beats.push({ img: last, ch: 5 });
+  for (let i = 0; i < 5; i++) beats.push({ img: last, ch: 6 });
+  const range = (ch: number) => { const b = beats.map((x, i) => (x.ch === ch ? i : -1)).filter((i) => i >= 0); return [b[0], b[b.length - 1]]; };
+
+  // Composition per chapter: centre (fraction of viewport) and size (fraction of the base plate width).
+  type Comp = [number, number, number];
+  const DESK: Comp[] = [[0.7, 0.56, 1], [0.7, 0.53, 1], [0.69, 0.55, 0.96], [0.31, 0.53, 0.96], [0.31, 0.5, 0.92], [0.86, 0.8, 0.42], [0.5, 0.27, 0.6]];
+  const TAB: Comp[] = [[0.72, 0.56, 1], [0.73, 0.53, 1], [0.73, 0.55, 0.96], [0.27, 0.53, 0.96], [0.27, 0.5, 1.02], [0.9, 0.86, 0.36], [0.5, 0.27, 0.6]];
+  const PHONE: Comp[] = [[0.5, 0.22, 0.78], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.86]];
+  const phone = matchMedia('(max-width: 52rem)');
+  const tab = matchMedia('(max-width: 72rem)');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  function comp(beat: number): Comp {
+    const C = phone.matches ? PHONE : tab.matches ? TAB : DESK;
+    const { ch } = beats[beat];
+    if (ch === 0) return C[0];
+    const [a, b] = range(ch);
+    const t = (beat - a + 1) / (b - a + 1);
+    return [0, 1, 2].map((k) => lerp(C[ch - 1][k], C[ch][k], t)) as Comp;
+  }
+
+  // ---- images: v0 of every exposure first (nearest first), then idle variants on demand --------
+  const width = phone.matches || innerWidth * (tab.matches ? 0.46 : 0.56) * Math.min(devicePixelRatio, 2) <= 700 ? 640 : 1100;
+  const imgs = new Map<string, HTMLImageElement>();
+  const ready = new Set<string>();
+  const key = (i: number, v: number) => `${i}_${v}`;
+  function load(i: number, v: number): Promise<void> {
+    const k = key(i, v);
+    if (imgs.has(k)) return Promise.resolve();
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = u(`/film/f${String(i).padStart(2, '0')}_${v}-${width}.webp`);
+    imgs.set(k, im);
+    return im.decode().then(() => { ready.add(k); if (i === beats[shown].img) draw(); }, () => {});
+  }
+  // Only the chapter on screen and the next one are fetched; scrolling tops the queue up. Idle takes
+  // are fetched by boil() the first time a pose is held.
+  let queue: number[] = [], active = 0;
+  function need(b: number) {
+    const i = beats[b].img, ch = frames[i][0];
+    let upto = 0;
+    frames.forEach((f, j) => { if (f[0] <= ch + 1) upto = j; });
+    queue = frames.map((_, j) => j).filter((j) => j <= upto && !imgs.has(key(j, 0))).sort((a, c) => Math.abs(a - i) - Math.abs(c - i));
+    pump();
+  }
+  function pump() {
+    while (active < 4 && queue.length) { active++; load(queue.shift()!, 0).finally(() => { active--; pump(); }); }
+  }
+
+  // ---- drawing -------------------------------------------------------------------------------
+  let shown = 0, target = 0, variant = 0;
+  function size() {
+    const vw = innerWidth, vh = innerHeight;
+    const base = phone.matches ? Math.min(vw * 0.98, vh * 0.5 * aspect) : Math.min(vw * (tab.matches ? 0.46 : 0.56), vh * 0.84 * aspect);
+    plate.style.setProperty('--pw', base + 'px');
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(base * dpr);
+    canvas.height = Math.round((base / aspect) * dpr);
+    draw();
+  }
+  function pick(i: number, v: number): HTMLImageElement | null {
+    if (ready.has(key(i, v))) return imgs.get(key(i, v))!;
+    if (ready.has(key(i, 0))) return imgs.get(key(i, 0))!;
+    for (let d = 1; d < frames.length; d++) for (const j of [i - d, i + d]) if (ready.has(key(j, 0))) return imgs.get(key(j, 0))!;
+    return null;
+  }
+  const closeTitle = document.getElementById('close-title')!;
+  function place() {
+    let [x, y, s] = comp(shown);
+    const pw = parseFloat(plate.style.getPropertyValue('--pw')) || 0;
+    // in the close the clay rests just above the heading and leaves with it, so the footer can never push text under it
+    if (beats[shown].ch === 6) y = Math.min(y, (closeTitle.getBoundingClientRect().top - 24 - (pw / aspect) * s / 2) / innerHeight);
+    plate.style.transform = `translate(${x * innerWidth - pw / 2}px, ${y * innerHeight - pw / aspect / 2}px) scale(${s})`;
+  }
+  function draw() {
+    const b = beats[shown];
+    film.dataset.state = `${shown}/${target}`; // inspectable: which beat is shown and which scroll asks for
+    const im = pick(b.img, variant);
+    place();
+    if (!im) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+    plate.classList.add('ready');
+    const ch = Math.min(b.ch, 4);
+    if (canvas.dataset.ch !== String(ch)) { canvas.dataset.ch = String(ch); canvas.setAttribute('aria-label', poses[ch]); }
+  }
+
+  // ---- scroll -> target beat ------------------------------------------------------------------
+  function targetFromScroll(): number {
+    const vh = innerHeight;
+    let t = 0;
+    for (const el of chapters) {
+      const ch = +el.dataset.ch!;
+      if (ch === 0) continue;
+      const [a, b] = range(ch);
+      const top = el.getBoundingClientRect().top;
+      // a chapter's transformation plays as its first screen scrolls in, then holds while it is read
+      const p = (vh * (phone.matches ? 0.95 : 0.8) - top) / (vh * 0.85);
+      if (p <= 0) break;
+      t = rm.matches ? b : a - 1 + Math.min(b - a + 1, Math.ceil(p * (b - a + 1)));
+      if (rm.matches && p < 0.35) t = a - 1;
+    }
+    return Math.max(0, t);
+  }
+
+  // ---- the two clocks: stepped transformation, and idle boil -----------------------------------
+  const FPS12 = 1000 / 12;
+  let stepTimer = 0, idleTimer = 0, lastTouch = performance.now(), pattern = 0;
+  const BOIL = { 3: [0, 1, 0, 2], 5: [0, 1, 2, 3, 4, 3, 2, 1] } as Record<number, number[]>;
+  function step() {
+    stepTimer = 0;
+    if (shown === target) { idleSoon(); return; }
+    const d = target - shown;
+    if (rm.matches || Math.abs(d) > 12) shown = rm.matches ? target : target - Math.sign(d) * 4; // a jump: cut, then play the last few
+    else shown += Math.sign(d);
+    variant = 0; pattern = 0;
+    draw();
+    stepTimer = window.setTimeout(step, FPS12);
+  }
+  function idleSoon() {
+    clearTimeout(idleTimer);
+    if (rm.matches || document.hidden || !onScreen) return;
+    const quiet = performance.now() - lastTouch;
+    if (quiet > 45000) return; // the clay comes to rest; any scroll, key or pointer wakes it
+    const slow = phone.matches ? 1.5 : 1;
+    idleTimer = window.setTimeout(boil, (560 + Math.random() * 420) * slow * (quiet > 20000 ? 1.8 : 1));
+  }
+  function boil() {
+    const i = beats[shown].img;
+    const n = frames[i][1];
+    const seq = BOIL[n] || [0];
+    pattern = (pattern + 1) % seq.length;
+    const v = seq[pattern];
+    if (!ready.has(key(i, v))) { for (let k = 1; k < n; k++) load(i, k); }
+    else { variant = v; draw(); }
+    idleSoon();
+  }
+  function wake() {
+    lastTouch = performance.now();
+    const t = targetFromScroll();
+    if (t !== target) { target = t; clearTimeout(idleTimer); need(t); }
+    if (!stepTimer) step();
+  }
+
+  addEventListener('scroll', () => { wake(); if (beats[shown].ch === 6) place(); }, { passive: true });
+  addEventListener('pointermove', () => { if (performance.now() - lastTouch > 1000) wake(); }, { passive: true });
+  addEventListener('keydown', wake);
+  addEventListener('resize', () => { size(); wake(); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(idleTimer) : wake()));
+  rm.addEventListener('change', wake);
+  phone.addEventListener('change', size);
+  tab.addEventListener('change', size);
+
+  // pause the idle beat whenever the stage is off screen (e.g. at the footer)
+  let onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); else clearTimeout(idleTimer); })
+    .observe(film.querySelector('.stage')!);
+
+  // start where the page is (a reload mid-page lands on the right pose, with no playback)
+  target = shown = targetFromScroll();
+  size();
+  need(shown);
+  wake();
+</script>

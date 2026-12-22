@@ -1,0 +1,225 @@
+{
+ "aspect": 1.5289,
+ "widths": [
+  1100,
+  640
+ ],
+ "frames": [
+  {
+   "ch": 0,
+   "key": true,
+   "label": "K0 whole",
+   "variants": 5
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 1 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 1 s=1.0",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 2 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 2 s=1.0",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 3 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 3 s=1.0",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 4 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 4 s=1.0",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": false,
+   "label": "T1 press 5 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 1,
+   "key": true,
+   "label": "K1 impressions",
+   "variants": 5
+  },
+  {
+   "ch": 2,
+   "key": false,
+   "label": "T2 s=0.16",
+   "variants": 3
+  },
+  {
+   "ch": 2,
+   "key": false,
+   "label": "T2 s=0.32",
+   "variants": 3
+  },
+  {
+   "ch": 2,
+   "key": false,
+   "label": "T2 s=0.5",
+   "variants": 3
+  },
+  {
+   "ch": 2,
+   "key": false,
+   "label": "T2 s=0.68",
+   "variants": 3
+  },
+  {
+   "ch": 2,
+   "key": false,
+   "label": "T2 s=0.85",
+   "variants": 3
+  },
+  {
+   "ch": 2,
+   "key": true,
+   "label": "K2 smoothed",
+   "variants": 5
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=0",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=1",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=2",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=3",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=4",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=5",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=6",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": false,
+   "label": "T3 e=7",
+   "variants": 3
+  },
+  {
+   "ch": 3,
+   "key": true,
+   "label": "K3 many",
+   "variants": 5
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.10",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.20",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.30",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.40",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.50",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.60",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.70",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.80",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": false,
+   "label": "T4 s=0.90",
+   "variants": 3
+  },
+  {
+   "ch": 4,
+   "key": true,
+   "label": "K4 hollow",
+   "variants": 5
+  }
+ ]
+}

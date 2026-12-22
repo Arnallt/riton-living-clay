@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Approach A spike: real-time SDF clay (raw WebGL, no dependencies). Not shipped; for comparison only.
+     ?t=0..1 sets the narrative state; without it, t follows a slow loop. -->
+<html lang="en"><meta charset="utf-8"><title>Spike A — real-time SDF clay</title>
+<style>html,body{margin:0;background:#EEE9E1}canvas{display:block;width:100vw;height:100vh}#fps{position:fixed;left:8px;top:8px;font:12px monospace}</style>
+<canvas id="c"></canvas><div id="fps"></div>
+<script>
+const c = document.getElementById('c'), gl = c.getContext('webgl');
+const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+const fs = `precision highp float;
+uniform vec2 R; uniform float T, IDLE;
+float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float smin(float a,float b,float k){float q=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,q)-k*q*(1.-q);}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+vec3 D[5];
+float body(vec3 p, out float pig){
+  // lump: squashed sphere on the board, breathing a hair with IDLE
+  vec3 q=p; q.y*=1.55+0.01*sin(IDLE*0.7);
+  float d=length(q)-4.6; d/=1.55;
+  d+=0.12*n3(p*0.6)+0.03*n3(p*2.3);
+  pig=0.;
+  float press=clamp(T*2.0,0.,1.);
+  for(int i=0;i<5;i++){
+    float on=clamp(press*5.-float(i),0.,1.);
+    float s=length(p-D[i])-0.75;
+    d=smax(d,-(s+ (1.-on)*0.8),0.25);
+    pig=max(pig,on*smoothstep(0.35,-0.1,s+0.1));
+  }
+  float hol=clamp(T*2.-1.,0.,1.);
+  float bowl=length((p-vec3(0.3,2.6,0.2))*vec3(1.,0.9,1.))-2.6*hol;
+  d=smax(d,-bowl,0.4);
+  pig=max(pig,hol*smoothstep(0.5,-0.4,bowl)*1.4);
+  return max(d,-p.y);
+}
+float map(vec3 p){float g;return body(p,g);}
+vec3 nor(vec3 p){vec2 e=vec2(.01,0);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+void main(){
+  D[0]=vec3(-2.2,2.3,1.4);D[1]=vec3(2.1,2.2,2.2);D[2]=vec3(0.4,2.4,-2.4);D[3]=vec3(-2.6,1.9,-1.2);D[4]=vec3(2.7,2.,-.9);
+  vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
+  vec3 ro=vec3(0,11,-17), ta=vec3(0,1.2,0);
+  vec3 f=normalize(ta-ro),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);
+  vec3 rd=normalize(f*2.6+uv.x*r+uv.y*u);
+  float t=0.;bool hit=false;
+  for(int i=0;i<96;i++){float d=map(ro+rd*t);if(d<.003){hit=true;break;}t+=d*.9;if(t>40.)break;}
+  vec3 bg=vec3(.933,.914,.882);
+  vec3 L=normalize(vec3(-.8,.6,.25));
+  if(!hit){
+    // board: soft shadow of the lump
+    float tb=-ro.y/rd.y; vec3 pb=ro+rd*tb; float sh=1.;float st=.05;
+    for(int i=0;i<32;i++){float d=map(pb+L*st);sh=min(sh,8.*d/st);st+=clamp(d,.05,.5);if(st>12.)break;}
+    gl_FragColor=vec4(bg*(.72+.28*clamp(sh,0.,1.)),1);return;}
+  vec3 p=ro+rd*t; float pig; body(p,pig); vec3 n=nor(p);
+  float sh=1.;float st=.05;for(int i=0;i<24;i++){float d=map(p+L*st);sh=min(sh,8.*d/st);st+=clamp(d,.05,.5);if(st>10.)break;}
+  vec3 base=vec3(.86,.75,.62), pg=mix(vec3(.74,.50,.24),vec3(.55,.25,.15),clamp(T*2.-1.,0.,1.));
+  vec3 alb=mix(base,pg,clamp(pig,0.,1.)*.85)*(0.92+0.08*n3(p*9.));
+  float dif=max(dot(n,L),0.)*clamp(sh,0.,1.);
+  float amb=.35+.25*n.y;
+  vec3 col=alb*(dif*vec3(1.,.93,.84)*1.05+amb*vec3(.9,.92,.95));
+  gl_FragColor=vec4(pow(col,vec3(.95)),1);
+}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uI = gl.getUniformLocation(pr, 'IDLE');
+const fixed = new URLSearchParams(location.search).get('t');
+let last = performance.now(), frames = 0, acc = 0;
+function frame(now) {
+  const dpr = Math.min(devicePixelRatio, 2); c.width = innerWidth * dpr; c.height = innerHeight * dpr; gl.viewport(0, 0, c.width, c.height);
+  gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, fixed !== null ? +fixed : (now / 12000) % 1); gl.uniform1f(uI, now / 1000);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+  frames++; acc += now - last; last = now;
+  if (acc > 1000) { document.getElementById('fps').textContent = (frames * 1000 / acc).toFixed(1) + ' fps @' + c.width + 'x' + c.height; window.__fps = frames * 1000 / acc; frames = 0; acc = 0; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></html>

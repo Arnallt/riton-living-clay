@@ -1,0 +1,46 @@
+{
+ "tint": [
+  0.98,
+  0.89,
+  0.79
+ ],
+ "sat": 0.42,
+ "val": 1.04,
+ "acg_normal": 0.18,
+ "acg_disp": 0.003,
+ "ambient_strength": 0.55,
+ "scene": "record_3",
+ "out": "out/r/record_3",
+ "res": [
+  2600,
+  1625
+ ],
+ "samples": 128,
+ "cam": {
+  "loc": [
+   0,
+   0,
+   80
+  ],
+  "target": [
+   0,
+   0,
+   0
+  ],
+  "ortho": 26
+ },
+ "lights": [
+  {
+   "az": 140,
+   "el": 30,
+   "power": 300000,
+   "size": 34
+  },
+  {
+   "az": 300,
+   "el": 70,
+   "power": 45000,
+   "size": 90
+  }
+ ]
+}

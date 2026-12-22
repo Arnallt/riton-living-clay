@@ -1,0 +1,32 @@
+---
+import { u } from '../url';
+// A Cycles render served as AVIF with a WebP fallback (see pipeline/encode.mjs).
+interface Props {
+  name: string;
+  widths: [number, number];
+  ratio: [number, number];
+  sizes: string;
+  alt?: string;
+  class?: string;
+  eager?: boolean;
+  priority?: boolean;
+  [key: string]: unknown;
+}
+const { name, widths, ratio, sizes, alt = '', class: cls, eager = false, priority = false, ...rest } = Astro.props;
+const set = (ext: string) => widths.map((w) => `${u(`/media/${name}-${w}.${ext}`)} ${w}w`).join(', ');
+const [w, h] = [widths[1], Math.round((widths[1] * ratio[1]) / ratio[0])];
+---
+<picture class={cls} {...rest}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <img
+    src={u(`/media/${name}-${widths[0]}.webp`)}
+    srcset={set('webp')}
+    sizes={sizes}
+    width={w}
+    height={h}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : undefined}
+  />
+</picture>

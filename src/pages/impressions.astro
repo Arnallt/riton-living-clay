@@ -1,0 +1,433 @@
+---
+import { u } from '../url';
+import Page from '../layouts/Page.astro';
+import Pic from '../components/Pic.astro';
+import { contact, offer } from '../data';
+
+const talk = `mailto:${contact.email}?subject=RITON%20first%20cohort`;
+const WIDE: [number, number] = [1300, 2600];
+const steps = [
+  {
+    title: 'Someone describes what’s happening.',
+    body: 'In their own words, in a chat that may ask a follow-up question. Their team and seniority go with what they write. Their work email is kept separately.',
+  },
+  {
+    title: 'Others do the same, across teams.',
+    body: 'Each submission is stored apart from the writer’s email. No manager or HR lead is shown one.',
+  },
+  {
+    title: 'Each week, RITON looks across all of them.',
+    body: 'Anthropic’s AI models analyse the week’s submissions together, across team, seniority, category and manager.',
+  },
+  {
+    title: 'Where submissions gather, a finding forms.',
+    body: 'Leaders see the pattern and a suggested plan. They see findings, not the individual submissions behind them.',
+  },
+];
+---
+<Page
+  title="RITON — your people know what’s going wrong. RITON shows you the pattern."
+  description="Employees describe what’s happening at work in their own words, with their sign-in email stored separately. RITON finds the patterns across what they write and gives leaders a short weekly list of findings, each with a plan and an owner."
+>
+  <link slot="head" rel="preload" as="image" type="image/avif" href={u('/media/hero_b-1800.avif')}
+    imagesrcset={`${u('/media/hero_b-900.avif')} 900w, ${u('/media/hero_b-1800.avif')} 1800w`}
+    imagesizes="(max-width: 52rem) 100vw, 62vw" />
+  <!-- Opening: one impression ------------------------------------------------>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__copy">
+      <p class="label">Employee intelligence, every week</p>
+      <h1 id="hero-title" class="h1">Your people know what’s going wrong. <em>RITON shows you the pattern.</em></h1>
+      <p class="lede">Employees describe what’s happening at work in their own words, with their sign-in email stored separately. RITON finds the patterns across what they write and gives leaders a short weekly list of findings, each with a plan and an owner.</p>
+      <div class="hero__actions">
+        <a class="btn" href={talk}>Talk to us about the first cohort</a>
+        <a class="textlink" href="#process">See how it works</a>
+      </div>
+    </div>
+    <figure class="hero__clay" data-light>
+      <div class="light">
+        <Pic name="hero_b" widths={[900, 1800]} ratio={[1, 1]} sizes="(max-width: 52rem) 165vw, 60vw" eager priority class="light__b"
+          alt="A thumbprint pressed into a slab of raw clay, lit from the side so every ridge casts a shadow." />
+        <Pic name="hero_a" widths={[900, 1800]} ratio={[1, 1]} sizes="(max-width: 52rem) 165vw, 60vw" class="light__a" aria-hidden="true" />
+        <Pic name="hero_c" widths={[900, 1800]} ratio={[1, 1]} sizes="(max-width: 52rem) 165vw, 60vw" class="light__c" aria-hidden="true" />
+      </div>
+      <figcaption class="fig hero__fig"><b>Fig. 1</b> One impression</figcaption>
+    </figure>
+  </section>
+
+  <!-- What gets missed ------------------------------------------------------->
+  <section class="missed" aria-labelledby="missed-title">
+    <div class="missed__head rise">
+      <p class="label">01 · What gets missed</p>
+      <h2 id="missed-title" class="h2">Much of what people notice at work gets smoothed over.</h2>
+    </div>
+    <figure class="missed__clay">
+      <Pic name="smoothed" widths={WIDE} ratio={[8, 5]} sizes="(max-width: 52rem) 100vw, 70vw"
+        alt="The same clay tablet, covered in fingerprints, with a broad band scraped flat across the middle so the prints under it are gone." />
+      <figcaption class="fig"><b>Fig. 2</b> Smoothed over</figcaption>
+    </figure>
+    <ul class="missed__list" role="list">
+      <li class="rise"><h3 class="h3">The annual survey</h3><p class="muted">averages it out. By the time the results arrive, the problems have moved on.</p></li>
+      <li class="rise"><h3 class="h3">The town hall</h3><p class="muted">hears what’s safe to say in front of everyone.</p></li>
+      <li class="rise"><h3 class="h3">The exit interview</h3><p class="muted">hears it after the person has already gone.</p></li>
+    </ul>
+  </section>
+
+  <!-- How it works: step back from one impression to the pattern ------------->
+  <section id="process" class="process" aria-labelledby="process-title">
+    <div class="process__head rise">
+      <p class="label">02 · How RITON works</p>
+      <h2 id="process-title" class="h2">Step back, and separate experiences start to make a shape.</h2>
+    </div>
+    <div class="seq" data-seq>
+      <div class="seq__stage">
+        <figure class="seq__fig">
+          <div class="seq__frame">
+            <div class="seq__zoom">
+              <Pic name="record_1" widths={WIDE} ratio={[8, 5]} sizes="(max-width: 52rem) 200vw, 120vw" class="seq__img seq__img--1" aria-hidden="true" />
+              <Pic name="record_2" widths={WIDE} ratio={[8, 5]} sizes="(max-width: 52rem) 200vw, 120vw" class="seq__img seq__img--2" aria-hidden="true" />
+              <Pic name="record_3" widths={WIDE} ratio={[8, 5]} sizes="(max-width: 52rem) 200vw, 120vw" class="seq__img seq__img--3"
+                alt="A clay tablet seen from above. Single fingerprints are scattered across it, and in one area a dozen overlap, pressing a shallow hollow into the clay." />
+              <div class="seq__marks" aria-hidden="true">
+                <span class="mark mark--one" style="--x:20.4%;--y:70.9%"><span class="mark__ring"></span><span class="mark__txt">One submission</span></span>
+                <span class="mark mark--many" style="--x:65%;--y:55.5%"><span class="mark__ring"></span><span class="mark__txt">Many submissions, one place</span></span>
+              </div>
+            </div>
+            <Pic name="hero_b" widths={[900, 1800]} ratio={[1, 1]} sizes="(max-width: 52rem) 60vw, 26vw" class="seq__macro" aria-hidden="true" />
+          </div>
+          <figcaption class="fig"><b>Fig. 3</b> <span data-seq-caption>Impressions become a pattern</span></figcaption>
+        </figure>
+      </div>
+      <ol class="seq__steps" role="list">
+        {steps.map((s, i) => (
+          <li class="seq__step" data-step={i}>
+            <span class="seq__num label">0{i + 1}</span>
+            <h3 class="seq__title">{s.title}</h3>
+            <p class="muted">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- What leaders receive ---------------------------------------------------->
+  <section class="outcome" aria-labelledby="outcome-title">
+    <div class="outcome__head rise">
+      <p class="label">03 · What leaders receive</p>
+      <h2 id="outcome-title" class="h2">A short list of what to fix first.</h2>
+      <p class="lede">A prioritised list of findings, each with a root cause, a three-step plan, an owner, a timeline and an urgency. Plans are recommendations for your managers to weigh up.</p>
+    </div>
+    <div class="outcome__grid">
+      <figure class="outcome__clay">
+        <Pic name="cluster" widths={[700, 1400]} ratio={[1, 1]} sizes="(max-width: 52rem) 100vw, 45vw"
+          alt="Close up: a dozen fingerprints overlapping in one place on the clay, their pressure leaving a shallow hollow." />
+        <figcaption class="fig"><b>Fig. 4</b> A pattern, up close</figcaption>
+      </figure>
+      <article class="finding rise" aria-labelledby="finding-title">
+        <header class="finding__top">
+          <span class="label">Finding 01</span>
+          <span class="finding__urgency">High urgency</span>
+        </header>
+        <h3 id="finding-title" class="finding__title">Design and engineering are working to different clocks.</h3>
+        <dl class="finding__dl">
+          <div><dt class="label">Root cause</dt><dd>Design reviews are booked after sprint planning, so feedback arrives once the work is already committed.</dd></div>
+          <div><dt class="label">Plan</dt><dd><ol>
+            <li>Move design review ahead of sprint planning.</li>
+            <li>Agree one shared definition of “ready”.</li>
+            <li>Check the change after two sprints.</li>
+          </ol></dd></div>
+          <div class="finding__half"><dt class="label">Owner</dt><dd>Head of Engineering</dd></div>
+          <div class="finding__half"><dt class="label">Timeline</dt><dd>Next two sprints</dd></div>
+        </dl>
+        <p class="finding__note">Illustrative example. Real findings depend on what your teams submit.</p>
+      </article>
+    </div>
+    <ul class="outcome__also" role="list">
+      <li class="rise"><h3 class="h3">A health score and an executive summary</h3><p class="muted">A read on the organisation that week, for leadership.</p></li>
+      <li class="rise"><h3 class="h3">An outcomes feed for employees</h3><p class="muted">When managers mark an action, employees see it in their outcomes feed.</p></li>
+    </ul>
+  </section>
+
+  <!-- Trust -------------------------------------------------------------------->
+  <section id="trust" class="trust" aria-labelledby="trust-title">
+    <div class="trust__inner">
+      <div class="trust__head rise">
+        <p class="label">04 · Handle with care</p>
+        <h2 id="trust-title" class="h2">What happens to what you write.</h2>
+        <p class="lede">RITON only works if people can be honest. Here, plainly, is what’s kept, who sees what, and where it goes.</p>
+      </div>
+      <dl class="ledger">
+        <div class="rise"><dt>Kept with what you write</dt><dd>Your team, seniority level, a mood rating, a category and a timestamp. They’re what let RITON find patterns across teams.</dd></div>
+        <div class="rise"><dt>Kept separately</dt><dd>Your work email, used to sign you in. RITON’s data processing agreement says it’s stored in a separate table with no direct link to what you write.</dd></div>
+        <div class="rise"><dt>What managers see</dt><dd>Findings drawn from patterns across several submissions. Never an individual submission.</dd></div>
+        <div class="rise"><dt>Where it goes</dt><dd>Stored in UK and EU data centres. What you write, with team and seniority information, is processed by Anthropic’s AI models in the US. RITON’s data processing agreement says names and email addresses aren’t included and the content isn’t kept afterwards.</dd></div>
+        <div class="rise"><dt>How long it’s kept</dt><dd>What you write is deleted automatically 12 months after you submit it; backups are kept for up to 30 days. Findings drawn from it are kept for your employer’s subscription plus 30 days.</dd></div>
+      </dl>
+      <div class="limits rise">
+        <h3 class="h3">What we won’t claim</h3>
+        <p>We don’t call RITON completely anonymous. On a small team, details and timing can point to a person, so it helps to describe the pattern rather than a single incident.</p>
+        <p>RITON’s privacy policy also lists planned features that aren’t live, including individual-level analysis where employee numbers allow, and performance reviews. Nothing on this page describes them.</p>
+        <a class="textlink" href={contact.legal}>Read the privacy policy, terms and DPA</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing: the maker's mark ---------------------------------------------->
+  <section class="close" aria-labelledby="close-title">
+    <figure class="close__mark" data-press>
+      <Pic name="mark_blank" widths={[1000, 2000]} ratio={[16, 9]} sizes="(max-width: 52rem) 100vw, 60vw" aria-hidden="true" />
+      <Pic name="mark" widths={[1000, 2000]} ratio={[16, 9]} sizes="(max-width: 52rem) 100vw, 60vw" class="close__pressed"
+        alt="The RITON wordmark pressed into a small slab of clay like a maker’s mark, with a thumbprint beside it." />
+    </figure>
+    <div class="close__copy rise">
+      <h2 id="close-title" class="h2">What would your teams say this week?</h2>
+      <p class="lede">{offer.cohort} Opening offer: {offer.headline.toLowerCase()}; on the monthly plan, the first three months are paid upfront. Terms are confirmed at checkout or in your order.</p>
+      <div class="hero__actions">
+        <a class="btn" href={talk}>Talk to us about the first cohort</a>
+        <a class="textlink" href={contact.signIn}>Already using RITON? Sign in</a>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  /* Opening */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center;
+    max-width: calc(var(--max) + (100vw - var(--max)) / 2); margin-left: auto;
+    padding-left: var(--gut); min-height: min(88vh, 60rem);
+  }
+  .hero__copy { display: grid; gap: 1.4rem; padding: 2rem 0 4rem; position: relative; z-index: 1; }
+  .hero__copy .h1 em { font-style: normal; color: var(--steel); display: block; margin-top: .12em; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: .5rem; }
+  .hero__clay { margin: calc(-1 * var(--chrome)) 0 0 -4%; align-self: start; position: relative; }
+  .light { position: relative; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 98%); mask-image: linear-gradient(to bottom, #000 80%, transparent 98%); }
+  .light > :global(picture:not(:first-child)) { position: absolute; inset: 0; opacity: 0; }
+  /* tucked under the slab's lower edge, like a catalogue plate label */
+  .hero__fig { position: absolute; left: auto; right: 7%; bottom: 13%; }
+  @media (max-width: 52rem) {
+    .hero { grid-template-columns: 1fr; padding: 0; min-height: 0; }
+    .hero__clay { order: -1; margin: calc(-1 * var(--chrome)) 0 0; height: calc(44svh + var(--chrome)); min-height: 22rem; overflow: hidden; }
+    /* the figure crops the light stack at about 70% of its height: fade the clay out just before */
+    .light { position: absolute; width: 165%; left: -52%; top: calc(54% - .375 * 165vw);
+      -webkit-mask-image: linear-gradient(to bottom, #000 54%, transparent 70%); mask-image: linear-gradient(to bottom, #000 54%, transparent 70%); }
+    .hero__fig { left: var(--gut); right: auto; bottom: .9rem; }
+    .hero__copy { padding-top: 1.5rem; }
+    .hero__copy { padding: 1.75rem var(--gut) 3rem; gap: 1.1rem; }
+  }
+
+  /* What gets missed */
+  .missed, .process, .outcome, .close { max-width: var(--max); margin: 0 auto; padding: clamp(5rem, 10vw, 9rem) var(--gut) 0; }
+  .missed { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .missed__head { grid-column: 1 / span 7; display: grid; gap: 1.1rem; }
+  .missed__clay { grid-column: 1 / span 9; margin: 0; display: grid; gap: .6rem; }
+  .missed__list { grid-column: 10 / span 3; align-self: end; list-style: none; margin: 0; padding: 0 0 2.5rem; display: grid; gap: 1.6rem; }
+  .missed__list li { border-top: 1px solid var(--rule); padding-top: .9rem; display: grid; gap: .2rem; }
+  @media (max-width: 64rem) {
+    .missed__head, .missed__clay, .missed__list { grid-column: 1 / -1; }
+    .missed__list { grid-template-columns: repeat(3, 1fr); padding: 0; gap: 1.5rem; }
+  }
+  @media (max-width: 40rem) { .missed__list { grid-template-columns: 1fr; } .missed__clay { margin: 0 calc(var(--gut) * -1); } .missed__clay .fig { padding: 0 var(--gut); } }
+
+  /* How it works */
+  .process__head { display: grid; gap: 1.1rem; max-width: 46rem; }
+  .seq { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0 clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
+  .seq__stage { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+  .seq__fig { margin: 0; display: grid; gap: .7rem; }
+  .seq__frame {
+    position: relative; aspect-ratio: 8 / 5; overflow: hidden;
+  }
+  .seq__zoom { position: absolute; inset: 0; }
+  .seq__zoom > :global(picture) { position: absolute; inset: 0; }
+  .seq__zoom > :global(picture img) { width: 100%; height: 100%; }
+  /* the loupe: the macro hero render covers exactly this square of the tablet (same heightfield, light and camera axis) */
+  .seq__frame > :global(.seq__macro) { position: absolute; z-index: 4; left: 2.5385%; top: 52.4615%; width: 30.7692%; height: 49.2308%; will-change: transform, opacity; }
+  .seq__frame > :global(.seq__macro img) { width: 100%; height: 100%; -webkit-mask-image: radial-gradient(closest-side, #000 64%, transparent); mask-image: radial-gradient(closest-side, #000 64%, transparent); }
+  .seq__marks { position: absolute; inset: 0; z-index: 3; }
+  .mark { position: absolute; left: var(--x); top: var(--y); }
+  .mark--one { opacity: 0; }
+  .mark__ring { position: absolute; border: 1.5px dashed var(--steel); border-radius: 50%; translate: -50% -50%; }
+  .mark--one .mark__ring { width: 9.5%; aspect-ratio: 1 / 1.25; width: 4.6vw; max-width: 4.2rem; }
+  .mark--many .mark__ring { width: 13vw; max-width: 11.5rem; aspect-ratio: 1.25; }
+  .mark__txt {
+    position: absolute; white-space: nowrap; font: 600 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--steel); background: var(--bone); padding: .35rem .5rem; border-radius: 2px;
+  }
+  .mark--one .mark__txt { top: 2.8vw; left: 50%; translate: -50% 0; }
+  .mark--many .mark__txt { top: min(-5.6vw, -1rem); left: 50%; translate: -50% -100%; }
+  @media (min-width: 90rem) { .mark--one .mark__txt { top: 2.6rem; } .mark--many .mark__txt { top: -4.8rem; } }
+
+  .seq__steps { list-style: none; margin: 0; padding: 0; }
+  .seq__step { min-height: 78svh; display: grid; align-content: center; gap: .6rem; padding: 2rem 0; }
+  .seq__step:first-child { min-height: 110svh; }
+  .seq__title { font: 400 clamp(1.5rem, 1.1rem + 1vw, 2.1rem)/1.12 var(--serif); }
+  .seq__num { color: var(--steel); }
+  /* .js sits on <html>, outside this component's scope, hence :global. Only titles dim: at .5 the large serif keeps > 3:1 */
+  :global(.js) .seq__title { transition: opacity .5s var(--ease); }
+  :global(.js) [data-seq].live .seq__step:not(.on) .seq__title { opacity: .5; }
+
+  /* no JS, or reduced motion: no zoom, final state with marks */
+  .seq__zoom > :global(.seq__img--1), .seq__zoom > :global(.seq__img--2), .seq__frame > :global(.seq__macro) { opacity: 0; }
+  :global(.js) [data-seq].live .seq__zoom > :global(picture:not(.seq__macro)) { transition: opacity .7s var(--ease); }
+  :global(.js) [data-seq].live .mark { transition: opacity .6s var(--ease); }
+
+  @media (max-width: 52rem) {
+    .seq { grid-template-columns: 1fr; margin-top: 1rem; }
+    .seq__stage { height: auto; top: 0; z-index: 1; background: var(--bone); padding: .75rem 0 .5rem; margin: 0 calc(var(--gut) * -1); }
+    .seq__fig .fig { padding: 0 var(--gut); }
+    .seq__step { min-height: 50svh; align-content: start; padding-top: 2rem; }
+    .seq__step:last-child { min-height: 0; padding-bottom: 3rem; }
+    .seq__step:first-child { min-height: 56svh; }
+    .mark__txt { font-size: .6875rem; }
+    .mark--one .mark__ring { width: 9vw; }
+    .mark--many .mark__ring { width: 25vw; }
+    .mark--one .mark__txt { top: 6vw; }
+    .mark--many .mark__txt { top: -9vw; }
+  }
+
+  /* What leaders receive */
+  .outcome__head { display: grid; gap: 1.1rem; max-width: 46rem; }
+  .outcome__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-top: 3rem; }
+  .outcome__clay { margin: 0; display: grid; gap: .7rem; }
+  .finding {
+    background: #F6F3EE; border: 1px solid var(--rule); padding: clamp(1.5rem, 3vw, 2.5rem);
+    display: grid; gap: 1.25rem;
+  }
+  .finding__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .finding__urgency { font: 600 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); background: var(--ink); padding: .45rem .6rem; border-radius: 2px; }
+  .finding__title { font: 400 clamp(1.6rem, 1.2rem + 1.1vw, 2.3rem)/1.1 var(--serif); }
+  .finding__dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  .finding__dl dd { margin: .3rem 0 0; }
+  .finding__dl ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+  .finding__dl > div:not(.finding__half) { grid-column: 1 / -1; }
+  .finding__note { font-size: .8125rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .outcome__also { list-style: none; margin: 3.5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+  .outcome__also li { border-top: 1px solid var(--rule); padding-top: 1rem; display: grid; gap: .25rem; }
+  @media (max-width: 52rem) {
+    .outcome__grid, .outcome__also { grid-template-columns: 1fr; }
+  }
+
+  /* Trust */
+  .trust { background: var(--stone); margin-top: clamp(5rem, 10vw, 9rem); }
+  .trust__inner { max-width: var(--max); margin: 0 auto; padding: clamp(4.5rem, 9vw, 8rem) var(--gut); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem 1.5rem; }
+  .trust__head { grid-column: 1 / span 8; display: grid; gap: 1.25rem; }
+  .ledger { grid-column: 1 / span 7; margin: 0; display: grid; }
+  .ledger > div { display: grid; grid-template-columns: minmax(9rem, 2fr) 5fr; gap: 1.5rem; padding: 1.2rem 0; border-top: 1px solid var(--rule); }
+  .ledger dt { font-weight: 650; }
+  .ledger dd { margin: 0; }
+  .limits { grid-column: 9 / span 4; align-self: start; display: grid; gap: 1rem; background: var(--bone); padding: 1.75rem; border-left: 3px solid var(--steel); }
+  @media (max-width: 64rem) {
+    .trust__head, .ledger, .limits { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) { .ledger > div { grid-template-columns: 1fr; gap: .3rem; } }
+
+  /* Closing */
+  .close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: center; padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .close__mark { margin: 0; position: relative; }
+  .missed__clay :global(img), .close__mark :global(img) {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect;
+  }
+  /* Fig. 4 is a detail of the tablet: show it as a loupe, not a cut swatch */
+  .outcome__clay :global(img) { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
+  .close__mark > :global(picture:last-child) { position: absolute; inset: 0; }
+  .close__copy { display: grid; gap: 1.25rem; }
+  :global(.js) .close__mark:not(.pressed) > :global(.close__pressed) { opacity: 0; }
+  :global(.js) .close__mark > :global(.close__pressed) { transition: opacity 1.4s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .close__mark > :global(.close__pressed) { opacity: 1; transition: none; } }
+  @media (max-width: 52rem) {
+    .close { grid-template-columns: 1fr; }
+    .close__mark { margin: 0 calc(var(--gut) * -1); }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Entrance for quiet blocks.
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rise').forEach((el) => io.observe(el));
+
+  // Hero: raking light that drifts once on load, then follows the pointer. Three Cycles renders of the
+  // same clay under three light angles; light adds linearly, so blending them is a physically honest move.
+  const light = document.querySelector<HTMLElement>('[data-light]');
+  if (light && !reduce) {
+    const a = light.querySelector<HTMLElement>('.light__a')!;
+    const c = light.querySelector<HTMLElement>('.light__c')!;
+    let t = 1, target = 0.45, raf = 0;
+    const paint = () => {
+      t += (target - t) * 0.06;
+      // t: 0 = light from above (a) … 0.5 = upper left (b) … 1 = low left (c)
+      const wa = Math.max(0, 1 - t * 2), wc = Math.max(0, t * 2 - 1);
+      c.style.opacity = String(wc);
+      a.style.opacity = String(wc < 1 ? wa / (1 - wc) : 0);
+      raf = Math.abs(target - t) > 0.002 ? requestAnimationFrame(paint) : 0;
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    window.addEventListener('load', () => setTimeout(go, 250), { once: true });
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelector('.hero')!.addEventListener('pointermove', (e) => {
+        const ev = e as PointerEvent;
+        target = 0.15 + 0.7 * (ev.clientX / innerWidth);
+        go();
+      });
+    }
+  }
+
+  // How it works: scroll position steps back from the single print to the whole tablet.
+  const seq = document.querySelector<HTMLElement>('[data-seq]');
+  if (seq) {
+    const zoom = seq.querySelector<HTMLElement>('.seq__zoom')!;
+    const imgs = [1, 2, 3].map((n) => seq.querySelector<HTMLElement>(`.seq__img--${n}`)!);
+    const macro = seq.querySelector<HTMLElement>('.seq__macro')!;
+    const marks = [...seq.querySelectorAll<HTMLElement>('.mark')];
+    const stepsEl = [...seq.querySelectorAll<HTMLElement>('.seq__step')];
+    const cap = seq.querySelector<HTMLElement>('[data-seq-caption]')!;
+    const caps = ['One impression', 'A few more, across teams', 'Many, gathering in one place', 'A pattern'];
+    // loupe start: 1.93x its place on the tablet, centred in the frame (offsets are % of its own box)
+    const L = { s: 1.93, x: 104.25, y: -55 };
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (v: number) => 1 - Math.pow(1 - v, 3);
+    seq.classList.add('live');
+    let ticking = false, shown = -1, hide = 0;
+    const update = () => {
+      ticking = false;
+      const r = seq.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+      const mid = innerHeight * 0.55;
+      let active = 0;
+      stepsEl.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) active = i; });
+      stepsEl.forEach((s, i) => s.classList.toggle('on', i === active));
+      cap.textContent = caps[active];
+      // stepping back: the loupe settles onto its own print and dissolves as the tablet comes up
+      const f = reduce ? 1 : ease(clamp(p / 0.12)), g = 1 - f;
+      macro.style.transform = `translate(${L.x * g}%, ${L.y * g}%) scale(${1 + (L.s - 1) * g})`;
+      // the tablet stays a pale ghost until the lens has nearly landed, so the print never shows twice
+      macro.style.opacity = reduce ? '0' : String(1 - clamp((f - 0.86) / 0.13));
+      zoom.style.opacity = String(0.16 + 0.84 * clamp((f - 0.8) / 0.18));
+      const stage = Math.min(active, 2);
+      if (stage !== shown) {
+        const prev = shown; shown = stage;
+        imgs.forEach((im, i) => { im.style.zIndex = i === stage ? '2' : i === prev ? '1' : '0'; im.style.opacity = i === stage || i === prev ? '1' : '0'; });
+        clearTimeout(hide);
+        hide = setTimeout(() => imgs.forEach((im, i) => { if (i !== shown) im.style.opacity = '0'; }), reduce ? 0 : 750);
+      }
+      // the lone print is labelled while we look at it, never on the view leaders get
+      marks[0].style.opacity = active === 0 && f > 0.95 ? '1' : '0';
+      marks[1].style.opacity = active >= 3 ? '1' : '0';
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+  }
+
+  // Closing: the mark is pressed in when it comes into view.
+  const press = document.querySelector<HTMLElement>('[data-press]');
+  if (press) {
+    new IntersectionObserver((es, o) => es.forEach((e) => {
+      if (e.isIntersecting) { setTimeout(() => press.classList.add('pressed'), 300); o.disconnect(); }
+    }), { threshold: 0.6 }).observe(press);
+  }
+</script>

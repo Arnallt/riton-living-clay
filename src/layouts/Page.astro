@@ -1,0 +1,58 @@
+---
+import { u } from '../url';
+import '@fontsource/gloock/latin-400.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '../styles/global.css';
+import { contact } from '../data';
+
+interface Props { title: string; description: string; nav?: { how: string; trust: string } }
+const { title, description, nav = { how: '#process', trust: '#trust' } } = Astro.props;
+const talk = `mailto:${contact.email}?subject=RITON%20first%20cohort`;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Prototype only: keep out of search until founder sign-off -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#EEE9E1" />
+    <link rel="icon" href={u('/favicon.ico')} />
+    <slot name="head" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside class="proto" aria-label="Prototype notice">
+      Prototype · not the live RITON site · privacy wording awaiting founder and legal review
+    </aside>
+    <header class="top">
+      <a href={u('/')} class="top__brand" aria-label="RITON home">
+        <img src={u('/brand/riton-logo-steel.png')} alt="" width="104" height="23" />
+      </a>
+      <nav aria-label="Page" class="top__nav">
+        <a href={nav.how}>How it works</a>
+        <a href={nav.trust}>Privacy</a>
+        <a class="btn btn--sm" href={talk}>Talk to us</a>
+      </nav>
+    </header>
+    <script is:inline>
+      // the hero clay tucks up behind the strip and header; measure them so its cut edge stays off-page
+      (function () {
+        var h = document.querySelector('.top');
+        var set = function () { document.documentElement.style.setProperty('--chrome', h.getBoundingClientRect().bottom + window.scrollY + 'px'); };
+        set(); addEventListener('resize', set);
+      })();
+    </script>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="foot">
+      <img src={u('/brand/riton-logo-steel.png')} alt="RITON" width="88" height="20" loading="lazy" />
+      <p>RITON is operated by {contact.operator}. <a href={contact.legal}>Privacy policy, terms and DPA</a></p>
+      <p class="foot__note">Local prototype. All clay on this page was simulated and rendered for it; nothing is a photograph and no mark comes from a real person.</p>
+    </footer>
+  </body>
+</html>
