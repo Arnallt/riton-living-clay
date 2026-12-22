@@ -1,10 +1,14 @@
 # RITON — "Living clay" landing page prototype
 
-A single-page prototype for RITON in which one lump of clay changes as you scroll, like a stop-motion film:
-- separate presses, each with its own pigment;
-- smoothed over;
-- each pressed into its own place;
-- worked into one hollow with a single colour, which is the finding.
+A single-page prototype for RITON. One lump of clay changes as you scroll, like a stop-motion film:
+
+1. Five people each feel one part of a problem, and each is left with a partial mark.
+2. The marks are smoothed over, and they crack open again.
+3. RITON keeps every mark, and plaster is poured into them.
+4. The mould falls away to reveal what made the marks: two gears out of step, the finding.
+5. The whole lump is kneaded with RITON's steel blue and pushed out into the RITON R.
+
+Type: Funnel Display 800 for headlines, Instrument Sans for text.
 
 **This is a prototype, not the live RITON site.** Its privacy wording is awaiting founder and legal review, and it is marked `noindex`.
 
@@ -24,7 +28,7 @@ Deployment: every push to `main` builds and publishes to GitHub Pages (`.github/
 
 ## How the clay works
 
-- **Frames:** `public/film/` holds 118 pre-rendered exposures: 36 poses plus idle "boil" takes, as WebP at 640 and 1100 px. `src/film.json` lists them.
+- **Frames:** `public/film/` holds 138 pre-rendered exposures: 42 poses plus idle "boil" takes, as WebP at 640 and 1100 px. `src/film.json` lists them.
 - **Scroll and stepping:** scroll position chooses the pose. The stage steps toward it at 12 fps. When the page is still, it swaps between takes of the same pose, then rests after 45 s. There is no `requestAnimationFrame` loop.
 - **Pausing and loading:** it pauses when the tab is hidden or the stage is off screen. Only the current and next chapter's frames are fetched.
 - **Fallbacks:** reduced motion snaps to the five key poses with no idle. Without JavaScript, the page shows one still per chapter.
@@ -40,7 +44,7 @@ blender -b --factory-startup --python film/render.py -- --res 1400 --samples 64 
 cd .. && node pipeline/film/encode.mjs   # shared crop + WebP -> public/film/, src/film.json
 ```
 
-The render takes about 35 minutes on an RTX 4060.
+The render takes about 40 minutes on an RTX 4060.
 
 ## Assets
 

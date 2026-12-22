@@ -259,7 +259,7 @@ const steps = [
   .seq__steps { list-style: none; margin: 0; padding: 0; }
   .seq__step { min-height: 78svh; display: grid; align-content: center; gap: .6rem; padding: 2rem 0; }
   .seq__step:first-child { min-height: 110svh; }
-  .seq__title { font: 400 clamp(1.5rem, 1.1rem + 1vw, 2.1rem)/1.12 var(--serif); }
+  .seq__title { font: 750 clamp(1.5rem, 1.1rem + 1vw, 2.1rem)/1.12 var(--display); letter-spacing: -.015em; }
   .seq__num { color: var(--steel); }
   /* .js sits on <html>, outside this component's scope, hence :global. Only titles dim: at .5 the large serif keeps > 3:1 */
   :global(.js) .seq__title { transition: opacity .5s var(--ease); }
@@ -294,7 +294,7 @@ const steps = [
   }
   .finding__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .finding__urgency { font: 600 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); background: var(--ink); padding: .45rem .6rem; border-radius: 2px; }
-  .finding__title { font: 400 clamp(1.6rem, 1.2rem + 1.1vw, 2.3rem)/1.1 var(--serif); }
+  .finding__title { font: 750 clamp(1.6rem, 1.2rem + 1.1vw, 2.3rem)/1.1 var(--display); letter-spacing: -.015em; }
   .finding__dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
   .finding__dl dd { margin: .3rem 0 0; }
   .finding__dl ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }

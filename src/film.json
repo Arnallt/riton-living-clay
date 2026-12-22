@@ -1,5 +1,5 @@
 {
- "aspect": 1.5289,
+ "aspect": 1.4573,
  "widths": [
   1100,
   640
@@ -14,175 +14,169 @@
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 1 s=0.5",
+   "label": "T1 mark 1 s=0.5",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 1 s=1.0",
+   "label": "T1 mark 1 s=1.0",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 2 s=0.5",
+   "label": "T1 mark 2 s=0.5",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 2 s=1.0",
+   "label": "T1 mark 2 s=1.0",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 3 s=0.5",
+   "label": "T1 mark 3 s=0.5",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 3 s=1.0",
+   "label": "T1 mark 3 s=1.0",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 4 s=0.5",
+   "label": "T1 mark 4 s=0.5",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 4 s=1.0",
+   "label": "T1 mark 4 s=1.0",
    "variants": 3
   },
   {
    "ch": 1,
    "key": false,
-   "label": "T1 press 5 s=0.5",
+   "label": "T1 mark 5 s=0.5",
    "variants": 3
   },
   {
    "ch": 1,
    "key": true,
-   "label": "K1 impressions",
+   "label": "K1 partial marks",
    "variants": 5
   },
   {
    "ch": 2,
    "key": false,
-   "label": "T2 s=0.16",
+   "label": "T2 smooth s=0.3",
    "variants": 3
   },
   {
    "ch": 2,
    "key": false,
-   "label": "T2 s=0.32",
+   "label": "T2 smooth s=0.6",
    "variants": 3
   },
   {
    "ch": 2,
    "key": false,
-   "label": "T2 s=0.5",
+   "label": "T2 smooth s=1.0",
    "variants": 3
   },
   {
    "ch": 2,
    "key": false,
-   "label": "T2 s=0.68",
+   "label": "T2 crack s=0.35",
    "variants": 3
   },
   {
    "ch": 2,
    "key": false,
-   "label": "T2 s=0.85",
+   "label": "T2 crack s=0.7",
    "variants": 3
   },
   {
    "ch": 2,
    "key": true,
-   "label": "K2 smoothed",
+   "label": "K2 cracked",
    "variants": 5
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=0",
+   "label": "T3 reopened",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=1",
+   "label": "T3 marks e=0",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=2",
+   "label": "T3 marks e=1",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=3",
+   "label": "T3 marks e=2",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=4",
+   "label": "T3 marks e=3",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=5",
+   "label": "T3 marks e=4",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=6",
+   "label": "T3 pour s=0.4",
    "variants": 3
   },
   {
    "ch": 3,
    "key": false,
-   "label": "T3 e=7",
+   "label": "T3 pour s=0.75",
    "variants": 3
   },
   {
    "ch": 3,
    "key": true,
-   "label": "K3 many",
+   "label": "K3 poured",
    "variants": 5
   },
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.10",
+   "label": "T4 s=0.12",
    "variants": 3
   },
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.20",
+   "label": "T4 s=0.25",
    "variants": 3
   },
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.30",
-   "variants": 3
-  },
-  {
-   "ch": 4,
-   "key": false,
-   "label": "T4 s=0.40",
+   "label": "T4 s=0.38",
    "variants": 3
   },
   {
@@ -194,31 +188,73 @@
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.60",
+   "label": "T4 s=0.62",
    "variants": 3
   },
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.70",
+   "label": "T4 s=0.75",
    "variants": 3
   },
   {
    "ch": 4,
    "key": false,
-   "label": "T4 s=0.80",
-   "variants": 3
-  },
-  {
-   "ch": 4,
-   "key": false,
-   "label": "T4 s=0.90",
+   "label": "T4 s=0.88",
    "variants": 3
   },
   {
    "ch": 4,
    "key": true,
-   "label": "K4 hollow",
+   "label": "K4 the cast",
+   "variants": 5
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.12",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.25",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.38",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.50",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.62",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.75",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": false,
+   "label": "T5 s=0.88",
+   "variants": 3
+  },
+  {
+   "ch": 6,
+   "key": true,
+   "label": "K5 the R",
    "variants": 5
   }
  ]

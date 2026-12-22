@@ -30,10 +30,13 @@ if (ids.length !== spec.jobs.length) {
 let box = null;
 for (const id of PARTIAL ? [] : ids) {
   const { data, info } = await sharp(p(new URL(`${id}.png`, R))).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
-  let x0 = info.width, y0 = info.height, x1 = 0, y1 = 0;
+  // rows/columns with only a few visible pixels are path-tracing specks on the shadow catcher, not shadow
+  const cols = new Uint32Array(info.width), rows = new Uint32Array(info.height);
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
-    if (data[y * info.width + x] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (data[y * info.width + x] > 6) { cols[x]++; rows[y]++; }
   }
+  const on = (n) => n >= 4;
+  const x0 = cols.findIndex(on), x1 = cols.findLastIndex(on), y0 = rows.findIndex(on), y1 = rows.findLastIndex(on);
   box = box ? { x0: Math.min(box.x0, x0), y0: Math.min(box.y0, y0), x1: Math.max(box.x1, x1), y1: Math.max(box.y1, y1), W: info.width, H: info.height }
             : { x0, y0, x1, y1, W: info.width, H: info.height };
 }

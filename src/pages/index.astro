@@ -8,14 +8,15 @@ const talk = `mailto:${contact.email}?subject=RITON%20first%20cohort`;
 const f = (i: number, v = 0, w = 640) => u(`/film/f${String(i).padStart(2, '0')}_${v}-${w}.webp`);
 // last exposure of each chapter's transformation: the held key poses
 const keyOf = (ch: number) => film.frames.map((x, i) => ({ ...x, i })).filter((x) => x.ch === ch && x.key)[0].i;
-const K = [0, 1, 2, 3, 4].map(keyOf);
+const K = [0, 1, 2, 3, 4, 6].map(keyOf); // 6: the close, where the clay becomes RITON's R
 // what the clay looks like when each chapter is held: used as the stage's accessible name and the no-JS stills
 const poses = [
-  'A pale, hand-worked lump of clay resting on the page, smooth and unmarked.',
-  'The same lump with five separate thumb presses in its top, each holding its own pigment: ochre, rust or umber.',
-  'The lump after a palm has smoothed across it: the presses are filled in, leaving faint smears of colour.',
-  'Many new shallow presses gather on the top of the lump, overlapping, each keeping its own colour at its centre.',
-  'The presses have been worked into one hollow, like a pinch pot. Thumb marks ring its pale inner wall, each with a small dab of its own colour; the floor is one even terracotta disc.',
+  'A pale, hand-worked lump of clay resting on the page.',
+  'The same lump with five small, oddly shaped marks pressed into its top, far apart from each other, each holding its own pigment.',
+  'The lump smoothed over by a palm: the marks are filled in, but thin cracks have opened along where they were.',
+  'Many more marks pressed in beside the first ones, then filled with white plaster: together they make the outline of two gears, flush with the clay.',
+  'The clay has fallen away from the plaster cast: two white gears stand on the lump, their teeth meeting tip to tip, out of step.',
+  'The whole lump, kneaded with RITON’s steel blue, pressed out into a thick clay letter R: the RITON mark.',
 ];
 const steps = [
   {
@@ -69,9 +70,9 @@ const steps = [
     <!-- I · Every experience leaves a mark -------------------------------------->
     <section id="marks" class="ch ch--left" data-ch="1" aria-labelledby="marks-title">
       <div class="ch__text">
-        <p class="label"><span class="num">I</span> Impressions</p>
+        <p class="label"><span class="num">I</span> Partial marks</p>
         <h2 id="marks-title" class="h2">Every week, people notice what’s going wrong.</h2>
-        <p class="lede">A hand-off that keeps slipping. A decision nobody explained. A meeting that keeps moving. Each one leaves a mark on someone, somewhere in the organisation.</p>
+        <p class="lede">A hand-off that keeps slipping. A decision nobody explained. A meeting that keeps moving. Each one leaves a mark on someone, somewhere in the organisation. Nobody feels all of it.</p>
       </div>
       <img class="ch__still" src={f(K[1])} alt={poses[1]} width="640" loading="lazy" />
     </section>
@@ -81,6 +82,7 @@ const steps = [
       <div class="ch__text">
         <p class="label"><span class="num">II</span> Smoothed over</p>
         <h2 id="missed-title" class="h2">Most of it gets smoothed over before it reaches you.</h2>
+        <p class="lede">Smoothing it over doesn’t fix it. It cracks open again.</p>
         <ul class="plain" role="list">
           <li><h3 class="h3">The annual survey</h3><p class="muted">averages it out. By the time the results arrive, the problems have moved on.</p></li>
           <li><h3 class="h3">The town hall</h3><p class="muted">hears what’s safe to say in front of everyone.</p></li>
@@ -108,7 +110,7 @@ const steps = [
     <section class="ch ch--right ch--pattern" data-ch="4" aria-labelledby="pattern-title">
       <div class="ch__text">
         <p class="label"><span class="num">IV</span> What leaders receive</p>
-        <h2 id="pattern-title" class="h2">Where submissions gather, a finding forms.</h2>
+        <h2 id="pattern-title" class="h2">Put together, the marks show what’s causing them.</h2>
         <p class="lede">Leaders get a short, prioritised list of findings, each with a root cause, a three-step plan, an owner, a timeline and an urgency. They see findings, not the individual submissions behind them. Plans are recommendations for your managers to weigh up.</p>
         <article class="finding" aria-labelledby="finding-title">
           <header class="finding__top">
@@ -162,6 +164,7 @@ const steps = [
 
     <!-- Close ---------------------------------------------------------------------->
     <section class="ch ch--close" data-ch="6" aria-labelledby="close-title">
+      <img class="ch__still" src={f(K[5])} alt={poses[5]} width="640" loading="lazy" />
       <div class="ch__text">
         <h2 id="close-title" class="h2">What would your teams say this week?</h2>
         <p class="lede">{offer.cohort} Opening offer: {offer.headline.toLowerCase()}; on the monthly plan, the first three months are paid upfront. Terms are confirmed at checkout or in your order.</p>
@@ -192,7 +195,7 @@ const steps = [
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
   .ch__text { display: grid; gap: 1.4rem; align-content: start; }
   .ch__still { display: none; }
-  .num { font: 400 1.1rem/1 var(--serif); letter-spacing: 0; color: var(--ink); margin-right: .7em; }
+  .num { font: 750 1.1rem/1 var(--display); letter-spacing: 0; color: var(--ink); margin-right: .7em; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: .4rem; }
   .plain { margin: .6rem 0 0; padding: 0; display: grid; gap: 1.3rem; }
   .plain li { display: grid; gap: .2rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
@@ -218,7 +221,7 @@ const steps = [
   .finding { display: grid; gap: 1.1rem; margin-top: .8rem; background: var(--bone); padding: clamp(1.4rem, 2.5vw, 2rem); border-top: 3px solid var(--terra); }
   .finding__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .finding__urgency { font: 600 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); background: var(--ink); padding: .45rem .6rem; border-radius: 2px; }
-  .finding__title { font: 400 clamp(1.5rem, 1.2rem + .9vw, 2.1rem)/1.1 var(--serif); }
+  .finding__title { font: 750 clamp(1.5rem, 1.2rem + .9vw, 2.1rem)/1.1 var(--display); letter-spacing: -.015em; }
   .finding__dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
   .finding__dl dd { margin: .3rem 0 0; }
   .finding__dl ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
@@ -238,6 +241,7 @@ const steps = [
   :global(html:not(.js)) .ch--right .ch__still { grid-column: 1 / span 6; }
   :global(html:not(.js)) .ch--left, :global(html:not(.js)) .ch--right { min-height: 0; padding: 6rem var(--gut); }
   :global(html:not(.js)) .ch--close { padding-top: 6rem; min-height: 0; }
+  :global(html:not(.js)) .ch--close .ch__still { grid-column: 4 / span 6; position: static; }
 
   @media (max-width: 64rem) {
     .ch--left .ch__text, .ch--right .ch__text { grid-column: span 6; }
@@ -285,18 +289,18 @@ const steps = [
   const poses = [...film.querySelectorAll<HTMLImageElement>('.ch__still')].map((i) => i.alt);
   plate.style.setProperty('--aspect', String(aspect));
 
-  // Beats: one per exposure, then still exposures of the final pose while the composition steps aside
-  // for the trust chapter and back for the close.
-  const last = frames.length - 1;
+  // Beats: one per exposure; the cast is held still while the composition steps aside for the trust
+  // chapter, then the close plays its own exposures (the clay becomes RITON's R).
   type Beat = { img: number; ch: number };
-  const beats: Beat[] = frames.map(([ch], i) => ({ img: i, ch }));
-  for (let i = 0; i < 5; i++) beats.push({ img: last, ch: 5 });
-  for (let i = 0; i < 5; i++) beats.push({ img: last, ch: 6 });
+  const cast = frames.findIndex(([ch]) => ch === 6) - 1;
+  const beats: Beat[] = frames.map(([ch], i) => ({ img: i, ch })).filter((b) => b.ch <= 4);
+  for (let i = 0; i < 5; i++) beats.push({ img: cast, ch: 5 });
+  frames.forEach(([ch], i) => { if (ch === 6) beats.push({ img: i, ch }); });
   const range = (ch: number) => { const b = beats.map((x, i) => (x.ch === ch ? i : -1)).filter((i) => i >= 0); return [b[0], b[b.length - 1]]; };
 
   // Composition per chapter: centre (fraction of viewport) and size (fraction of the base plate width).
   type Comp = [number, number, number];
-  const DESK: Comp[] = [[0.7, 0.56, 1], [0.7, 0.53, 1], [0.69, 0.55, 0.96], [0.31, 0.53, 0.96], [0.31, 0.5, 0.92], [0.86, 0.8, 0.42], [0.5, 0.27, 0.6]];
+  const DESK: Comp[] = [[0.7, 0.56, 1], [0.7, 0.53, 1], [0.69, 0.55, 0.96], [0.31, 0.53, 0.96], [0.31, 0.5, 0.92], [0.86, 0.8, 0.42], [0.5, 0.28, 0.66]];
   const TAB: Comp[] = [[0.72, 0.56, 1], [0.73, 0.53, 1], [0.73, 0.55, 0.96], [0.27, 0.53, 0.96], [0.27, 0.5, 1.02], [0.9, 0.86, 0.36], [0.5, 0.27, 0.6]];
   const PHONE: Comp[] = [[0.5, 0.22, 0.78], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.92], [0.5, 0.3, 0.86]];
   const phone = matchMedia('(max-width: 52rem)');
@@ -332,7 +336,7 @@ const steps = [
   function need(b: number) {
     const i = beats[b].img, ch = frames[i][0];
     let upto = 0;
-    frames.forEach((f, j) => { if (f[0] <= ch + 1) upto = j; });
+    frames.forEach((f, j) => { if (f[0] <= ch + (ch === 4 ? 2 : 1)) upto = j; });
     queue = frames.map((_, j) => j).filter((j) => j <= upto && !imgs.has(key(j, 0))).sort((a, c) => Math.abs(a - i) - Math.abs(c - i));
     pump();
   }
@@ -374,7 +378,7 @@ const steps = [
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
     plate.classList.add('ready');
-    const ch = Math.min(b.ch, 4);
+    const ch = b.ch === 6 ? 5 : Math.min(b.ch, 4);
     if (canvas.dataset.ch !== String(ch)) { canvas.dataset.ch = String(ch); canvas.setAttribute('aria-label', poses[ch]); }
   }
 

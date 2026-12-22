@@ -1,4 +1,4 @@
-"""Living clay: a numpy sculpt simulation that writes one heightfield + pigment map per exposure.
+"""Living clay (the cast): a numpy sculpt simulation that writes one heightfield + pigment map per exposure.
 
     python film/sim.py            -> out/film/<id>.npz, out/film/film.json (render jobs + web manifest)
     python film/sim.py --sheet    -> also out/film/sheet.png, a fast top-down contact sheet for checking
@@ -77,48 +77,6 @@ def lump(seed=3):
 
 
 # ---- operations -----------------------------------------------------------------------------
-def press(st, cx, cy, r=0.62, depth=0.3, rot=0.0, elong=1.25, tilt=0.12, pig=None, amount=0.5, s=1.0, seed=0, rim=0.65, curv=1.4, pool_r=0.35, drag_k=0.35):
-    """A rounded pad (thumb or tool) pressed in at (cx, cy). Clay under the pad goes; most of it
-    rises as a rim, heavier on the side the thumb pushes toward. The pad leaves pigment where it touched."""
-    st = st.copy()
-    if s <= 0:
-        return st
-    cx, cy = cx + 0.06 * (1 - s) * np.cos(rot), cy + 0.06 * (1 - s) * np.sin(rot)  # the thumb rolls as it sinks
-    dx, dy = X - cx, Y - cy
-    c, si = np.cos(rot), np.sin(rot)
-    u, v = c * dx + si * dy, -si * dx + c * dy
-    d = np.hypot(u / (r * elong), v / r)
-    foot = d < 0.85
-    if not foot.any():
-        return st
-    zc = np.percentile(st.H[foot], 70)
-    rho = r * 1.15  # pad curvature
-    sd = np.minimum(d * r, rho * 0.999)
-    z_pad = zc - depth * s + (rho - np.sqrt(rho ** 2 - sd ** 2)) * curv + tilt * u
-    z_pad = np.where(d < 1.6, z_pad, 1e3)
-    floor = np.where(st.H > 0.25, 0.25, st.H)
-    z_pad = np.maximum(z_pad, floor)
-    removed = np.clip(st.H - z_pad, 0, None)
-    vol = removed.sum()
-    ring = np.exp(-((d - 1.18) / 0.36) ** 2) * (1 + 0.55 * np.clip(u / r, -1, 1)) * (st.H > 0.05)
-    ring *= 1 + 0.25 * noise(seed + 11, 0.12)
-    ring = np.clip(ring, 0, None)
-    if ring.sum() > 0:
-        ring *= rim * vol / ring.sum()
-    H = np.minimum(st.H - removed + ring * s, np.where(d < 1.0, z_pad, 1e3))
-    st.H = H.astype(np.float32)
-    touch = ndi.gaussian_filter(np.clip(removed / 0.04, 0, 1), 1.2)
-    st.B = (st.B * (1 - touch)).astype(np.float32)  # pigment pads leave a matte floor, never a gloss bead
-    if pig is not None:
-        patch = np.clip(0.85 + 0.2 * noise(seed + 7, 0.08), 0, 1.2)
-        # pigment pools in the floor, thins up the walls, and the thumb drags a little out over the rim
-        pool = sstep(1.0, pool_r, d) * patch
-        drag = np.exp(-((d - 1.05) / 0.25) ** 2) * np.clip(u / r, 0, 1) * drag_k
-        dep = amount * s ** 2 * (pool + drag)  # the colour shows once the thumb is fully in: half-presses arrive pale
-        st.A = st.A + (dep[..., None] * PIG[pig]).astype(np.float32)
-    return st
-
-
 def smooth_over(st, s, ang=-0.35, seed=40):
     """A damp palm drawn across the top: marks are filled and dragged, pigment smears and thins."""
     st = st.copy()
@@ -149,86 +107,6 @@ def _smear(a, ang, length):
     return ndi.rotate(rot, -np.degrees(ang), reshape=False, order=1)
 
 
-def pinch(st, s, c=(0.35, 0.15), Rb=2.85, seed=60):
-    """Thumbs working from the centre out: a hollow opens, its walls rise, the pigment scattered
-    over the top is gathered and kneaded into the floor, where it deepens to one colour."""
-    st = st.copy()
-    if s <= 0:
-        return st
-    dx, dy = X - c[0], Y - c[1]
-    r, th = np.hypot(dx, dy), np.arctan2(dy, dx)
-    # 1. gather + knead pigment: sample from further out (contracts toward the centre), with a swirl
-    reach = 1.55 * Rb
-    w = np.clip(1 - r / reach, 0, 1)
-    k = 1 + 1.1 * s * w
-    sw = 1.9 * s * w ** 1.5
-    sx = c[0] + k * (dx * np.cos(sw) - dy * np.sin(sw))
-    sy = c[1] + k * (dx * np.sin(sw) + dy * np.cos(sw))
-    coords = np.array([(sy + S / 2) / CELL - 0.5, (sx + S / 2) / CELL - 0.5])
-    A = np.stack([ndi.map_coordinates(st.A[..., i], coords, order=1, mode='nearest') for i in range(3)], -1)
-    inside = sstep(Rb * 1.02, Rb * 0.7, r)
-    A *= (1 + 0.35 * s * inside)[..., None]
-    # the gathered colours are kneaded toward one even terracotta; earlier pigments survive only as streaks
-    marble = 0.5 + 0.5 * np.sin(4 * th + 7 * r / Rb + 1.6 * noise(seed, 0.5) + sw * 3)
-    knead = (0.75 * s * inside)[..., None]
-    Ab = np.stack([ndi.gaussian_filter(A[..., i], 0.22 / CELL) for i in range(3)], -1)
-    A = A * (1 - knead) + Ab * knead
-    # the reworked wall loses the stretched colour (it read as smeared finger-streaks, critic round 2)
-    wallc = (sstep(Rb * 0.45, Rb * 0.62, r) * sstep(Rb * 1.05, Rb * 0.9, r) * 0.92 * s ** 1.3)[..., None]
-    A = A * (1 - wallc)
-    # one floor with a defined edge, laid after kneading so it stays crisp
-    floor = sstep(Rb * 0.57, Rb * 0.52, r) * s ** 0.8
-    one = (0.95 + 0.05 * marble)[..., None] * PIG['terra'] * 1.15
-    A = A * (1 - 0.97 * floor[..., None]) + one * floor[..., None]
-    st.B = (st.B * (1 - floor)).astype(np.float32)
-    st.A = A.astype(np.float32)
-    # the chapter-III presses are folded inward with their pigment, not painted over
-    base = ndi.gaussian_filter(st.H, 0.5 / CELL)
-    rel = ndi.map_coordinates(st.H - base, coords, order=1, mode='nearest') * (r < reach)
-    st.H = (base + rel + (st.H - base) * (r >= reach)).astype(np.float32)
-    # 2. the hollow and its walls
-    hc = ndi.gaussian_filter(st.H, 0.4 / CELL)
-    zt = float(hc[np.abs(r - Rb) < 0.1].mean())
-    zfloor = (1 - s) * float(hc[r < 0.4].mean()) + s * 0.55
-    wall = 0.95 * s
-    z_in = zfloor + (zt + wall - zfloor) * np.clip(r / Rb, 0, 1) ** 2.3
-    lip = 1 + 0.05 * np.sin(3 * th + 1.0) + 0.03 * np.sin(7 * th + 2.0) + 0.02 * noise(seed + 1, 0.4)
-    z_in = z_in * np.where(r < Rb, 1, lip)
-    removed = np.clip(st.H - z_in, 0, None) * (r < Rb)
-    ringw = np.exp(-((r - Rb * 1.1) / (0.34 * Rb)) ** 2) * (st.H > 0.05) * lip
-    ringw *= 0.85 * removed.sum() / max(ringw.sum(), 1e-6)
-    H = st.H - removed + ringw
-    # inside, the thumbs rework the surface: little of the old relief survives the hollowing
-    fresh = z_in + 0.04 * noise(seed + 5, 0.3)
-    keep = 1 - 0.96 * s ** 1.4
-    inner = np.minimum(H, z_in) * keep + fresh * (1 - keep)
-    wi = sstep(Rb * 1.02, Rb * 0.88, r)  # blend, never switch: a hard edge here renders as a crack
-    H = inner * wi + H * (1 - wi)
-    # 3. pinching thumb marks: facets inside the wall, appearing one by one around the bowl
-    st.H = H.astype(np.float32)
-    rng = np.random.default_rng(seed + 2)
-    n_marks = 7
-    pigs = ['ochre', 'sienna', 'umber']
-    for i in range(n_marks):
-        ti = max(0.0, min(1.0, s * n_marks * 1.15 - i))
-        if ti <= 0:
-            break
-        a = i * 2 * np.pi / n_marks + rng.normal(0, 0.12)
-        rr = Rb * 0.66
-        # a thumb dish follows the wall (subtracted along it), unlike a flat pad which would cut a shelf
-        fx, fy = c[0] + rr * np.cos(a), c[1] + rr * np.sin(a)
-        u = (X - fx) * np.cos(a) + (Y - fy) * np.sin(a)
-        v = -(X - fx) * np.sin(a) + (Y - fy) * np.cos(a)
-        d = np.hypot(u / 0.85, v / 0.6)
-        dish = np.clip(1 - d ** 2, 0, None) ** 1.5
-        st.H = (st.H - 0.16 * ti * dish).astype(np.float32)
-        dab = sstep(0.5, 0.2, d) * ti * (0.45 if pigs[i % 3] != 'umber' else 0.25)  # one small dab of its own colour
-        st.A = (st.A + (dab * (0.85 + 0.2 * noise(seed + 30 + i, 0.06)))[..., None] * PIG[pigs[i % 3]]).astype(np.float32)
-    band = np.exp(-((r - Rb * 1.03) / 0.7) ** 2)
-    st.H = (st.H * (1 - 0.92 * band) + ndi.gaussian_filter(st.H, 0.26 / CELL) * 0.92 * band).astype(np.float32)
-    return st
-
-
 def handle(st, seed, amp=1.0, settle=0.0):
     """Per-exposure handling: the hair's-breadth differences between two frames of stop-motion,
     plus (for idle variants) the clay settling a fraction under its own weight."""
@@ -240,71 +118,231 @@ def handle(st, seed, amp=1.0, settle=0.0):
     return st
 
 
-# ---- the film ---------------------------------------------------------------------------------
-IMPRESSIONS = [  # (x, y, rot, pigment, amount) — five separate presses, nowhere near each other
-    (-2.2, 1.4, 2.6, 'ochre', 0.55), (2.1, 2.2, -0.5, 'sienna', 0.5), (0.4, -2.4, 1.3, 'ochre', 0.45),
-    (-2.6, -1.2, 3.6, 'umber', 0.45), (2.7, -0.9, -1.2, 'sienna', 0.4)]
+# ---- the cast story ---------------------------------------------------------------------------
+# Something nobody can see presses on the organisation. Each person feels one part of it and is left
+# with a partial mark. Smoothed over, the marks crack back open. RITON keeps every mark; filled with
+# plaster and lifted out, together they show the shape that made them: two gears out of step
+# (the finding card's "different clocks"). Then, every week, it is worked into RITON's mark.
+PLASTER = -np.log(lin('#F1EEE8') / BASE)  # brighter than the body: negative absorbance
+STEEL = -np.log(lin('#42788A') / BASE)   # the RITON logo colour
 
 
-def many_presses():
-    rng = np.random.default_rng(77)
-    out = []
-    c = np.array([0.35, 0.15])
-    pigs = ['ochre', 'sienna', 'umber', 'ochre', 'sienna']
-    for i in range(18):
-        a = rng.uniform(0, 2 * np.pi)
-        rad = 2.7 - 1.7 * (i / 17) + rng.normal(0, 0.25)  # later presses land closer to where the others are
-        x, y = c + rad * np.array([np.cos(a), np.sin(a)])
-        amt = rng.uniform(0.7, 0.95) * (0.5 if pigs[i % 5] == 'umber' else 1.0)  # umber stays a minority, never a dark core
-        out.append((x, y, a + np.pi + rng.normal(0, 0.4), pigs[i % 5], amt, rng.uniform(0.72, 0.92)))
-    return out
+def gear(cx, cy, r_root, r_tip, n, phase, hole):
+    dx, dy = X - cx, Y - cy
+    r, th = np.hypot(dx, dy), np.arctan2(dy, dx)
+    edge = r_root + (r_tip - r_root) * sstep(-0.3, 0.4, np.cos(n * (th - phase)))
+    return sstep(edge + 0.04, edge - 0.04, r) * sstep(hole - 0.04, hole + 0.04, r)
+
+
+def the_shape():
+    """Two gears whose teeth meet tip to tip: they are out of step, so they jam."""
+    a = -0.22
+    c1 = np.array([-1.15, 0.3])
+    c2 = c1 + 2.32 * np.array([np.cos(a), np.sin(a)])
+    g1 = gear(*c1, 1.2, 1.55, 9, a, 0.3)
+    g2 = gear(*c2, 0.82, 1.15, 7, a + np.pi, 0.24)
+    return np.maximum(g1, g2).astype(np.float32)
+
+
+def fragments(M, n=15, seed=5):
+    """Split the shape into the parts different people felt: Voronoi cells over the shape."""
+    rng = np.random.default_rng(seed)
+    ys, xs = np.nonzero(M > 0.6)
+    pick = [rng.integers(len(xs))]
+    for _ in range(n - 1):  # farthest-point seeds: fragments of similar size, none tiny
+        d = np.min([np.hypot(xs - xs[q], ys - ys[q]) for q in pick], axis=0)
+        pick.append(int(np.argmax(d * rng.uniform(0.85, 1.0, len(d)))))
+    sx, sy = _ax[xs[pick]], _ax[ys[pick]]
+    lab = np.argmin([(X - x) ** 2 + (Y - y) ** 2 for x, y in zip(sx, sy)], axis=0)
+    return [ndi.gaussian_filter((lab == q).astype(np.float32), 1.2) * M for q in range(n)]
+
+
+def dent(st, F, depth=0.3, s=1.0, pig=None, amount=0.9, seed=0):
+    """One person's partial mark: the fragment pressed in, the clay it moves rising as a low lip."""
+    st = st.copy()
+    if s <= 0:
+        return st
+    Fb = ndi.gaussian_filter(F, 0.05 / CELL)
+    lip = np.clip(ndi.gaussian_filter(F, 0.22 / CELL) - Fb, 0, None)
+    st.H = st.H - depth * s * Fb + (0.3 * depth * s * Fb.sum() / max(lip.sum(), 1e-6)) * lip
+    st.B = st.B * (1 - Fb)
+    if pig is not None:
+        patch = 0.85 + 0.15 * noise(seed + 7, 0.08)
+        st.A = st.A + ((amount * s ** 2 * Fb * patch)[..., None] * PIG[pig])
+    st.H, st.A, st.B = st.H.astype(np.float32), st.A.astype(np.float32), st.B.astype(np.float32)
+    return st
+
+
+def cracks(st, F, s, seed=50):
+    """Smoothed-over marks do not hold: hairline cracks open along where they were."""
+    st = st.copy()
+    if s <= 0:
+        return st
+    w = 0.07 / CELL  # wander the outline a little so the crack is not a tracing
+    dy, dx = w * noise(seed, 0.5), w * noise(seed + 1, 0.5)
+    rr, cc = np.mgrid[0:N, 0:N].astype(np.float32)
+    Fw = ndi.map_coordinates(ndi.gaussian_filter(F, 1.0), [rr + dy, cc + dx], order=1)
+    line = np.exp(-((Fw - 0.5) / 0.09) ** 2) * (Fw > 0.02)
+    grow = sstep(1 - s, 1.15 - s, sstep(-1.2, 1.2, noise(seed + 2, 0.4)))  # cracks lengthen over the exposures
+    c = ndi.gaussian_filter(line * grow * sstep(-0.3, 0.4, noise(seed + 3, 0.18)), 0.6)
+    st.H = (st.H - 0.09 * c).astype(np.float32)
+    st.A = (st.A + (0.5 * c)[..., None] * PIG['umber']).astype(np.float32)
+    return st
+
+
+def pour(st, M, S0, depth, s):
+    """Plaster poured into the kept marks, rising level by level until it is flush with the clay."""
+    st = st.copy()
+    Mb = ndi.gaussian_filter(M, 0.05 / CELL)
+    level = S0 - depth * (1 - s) - 0.01
+    fill = np.clip(level - st.H, 0, None) * (Mb > 0.05)
+    wet = sstep(0.0, 0.03, fill)
+    st.H = (st.H + fill).astype(np.float32)
+    st.A = (st.A * (1 - wet[..., None]) + PLASTER * wet[..., None]).astype(np.float32)
+    st.B = (st.B * (1 - wet) + 0.25 * wet).astype(np.float32)
+    return st
+
+
+def unmould(st, M, S0, trace, s, rise=0.85):
+    """The clay mould falls away and the cast stands where the marks were. Its face keeps a faint
+    trace of every pigment that was pressed into it."""
+    st = st.copy()
+    Mb = ndi.gaussian_filter(M, 0.04 / CELL)
+    top = sstep(0.4, 2.2, st.H)
+    clay = st.H - rise * s * top
+    clay = clay * (1 - 0.6 * s * top) + ndi.gaussian_filter(clay, 0.35 / CELL) * 0.6 * s * top  # the falling clay slumps
+    cast = S0 + 0.03 * noise(71, 0.6) * 0.3
+    st.H = (cast * Mb + clay * (1 - Mb)).astype(np.float32)
+    face = PLASTER + 0.22 * s * trace
+    out = sstep(0.15, 0.6, Mb)
+    st.A = (st.A * (1 - out[..., None]) + face * out[..., None]).astype(np.float32)
+    # outside, the mould still carries the colours where it held the marks
+    return st
+
+
+def r_mark(width=7.6, cx=0.1, cy=0.15):
+    """The R emblem from the RITON logo, as a mask on the grid (image up = world +Y)."""
+    from PIL import Image
+    im = Image.open(os.path.join(HERE, '..', '..', 'public', 'brand', 'riton-logo-steel.png')).convert('RGBA')
+    a = np.asarray(im)[:, :365, 3].astype(np.float32) / 255  # the emblem is the first 365 px
+    h, w = a.shape
+    sc = width / w
+    xs = (X - cx) / sc + w / 2
+    ys = (cy - Y) / sc + h / 2
+    m = ndi.map_coordinates(a, [ys, xs], order=1, cval=0.0)
+    return ndi.gaussian_filter(m, 0.04 / CELL).astype(np.float32)
+
+
+def sdf(mask):
+    """Signed distance in cm: negative inside the mask."""
+    m = mask > 0.5
+    return ((ndi.distance_transform_edt(~m) - ndi.distance_transform_edt(m)) * CELL).astype(np.float32)
+
+
+def profile(d, T, rr=0.75):
+    """A slab of clay of thickness T over the footprint d<0, its edges rolled round by hand."""
+    inside = np.clip(-d, 0, None)
+    return np.where(d < 0, T * np.sqrt(1 - (1 - np.clip(inside / rr, 0, 1)) ** 2), -np.minimum(0.3, 3 * d))
+
+
+def to_r(st4, M, Rm, s, seed=80):
+    """The whole lump, cast and all, is kneaded with steel and pushed out into RITON's R."""
+    st = st4.copy()
+    q1 = sstep(0.0, 0.35, s)  # the cast is pressed back into the clay
+    q2 = sstep(0.25, 1.0, s)  # and the whole lump is worked into the R
+    Mb = ndi.gaussian_filter(M, 0.06 / CELL)
+    Ha = st4.H - 0.8 * q1 * Mb
+    Ha = Ha * (1 - 0.5 * q1) + ndi.gaussian_filter(Ha, 0.25 / CELL) * 0.5 * q1
+    dL, dR = sdf(st4.H > 0), sdf(Rm)
+    T0, T1 = 3.1, 1.55
+    base0 = profile(dL, T0)
+    residual = np.where(dL < 0, Ha - base0, 0.0)  # the lump's own surface, carried and flattened out
+    d = (1 - q2) * dL + q2 * dR
+    hand = 0.05 * noise(seed, 0.9) + 0.02 * noise(seed + 1, 0.3)  # pressed out by thumbs, not machined
+    H = profile(d, T0 + (T1 - T0) * q2) + (1 - q2) * residual + q2 * hand * (d < 0)
+    st.H = ndi.gaussian_filter(H, 1.0).astype(np.float32)
+    # steel kneaded through: streaks first, then one even colour
+    k = sstep(0.1, 1.0, s)
+    marble = 0.5 + 0.5 * np.sin(5 * X / 3 + 3 * noise(seed + 2, 0.8))
+    streak = np.clip(k * 1.6 * marble ** (2 - 1.5 * k) + sstep(0.6, 1.0, s), 0, 1)  # streaks, then fully worked through
+    even = (0.96 + 0.04 * noise(seed + 3, 0.5))[..., None] * STEEL
+    st.A = (st4.A * (1 - streak[..., None]) + even * streak[..., None]).astype(np.float32)
+    st.B = (st4.B * (1 - k) + 0.3 * k).astype(np.float32)
+    return st
+
+
+PIGS = ['ochre', 'sienna', 'umber', 'ochre', 'sienna', 'terra']
 
 
 def film():
-    """Yield (chapter, label, state_fn, cam) per exposure. Key poses are marked hold=True."""
+    """Exposures as dicts: ch (page chapter), key (held pose), label, st (state)."""
     ex = []
     K0 = lump()
-    ex.append(dict(ch=0, key=True, st=K0, label='K0 whole'))
-    # T1: five separate impressions, each in two exposures (sinking, pressed)
-    st = K0
-    for i, (x, y, rot, pig, amt) in enumerate(IMPRESSIONS):
+    S0 = K0.H.copy()
+    M = the_shape()
+    Fs = fragments(M)
+    DEPTH = 0.32
+    # hero: whole, with the faintest sign of something underneath
+    k0 = K0.copy()
+    k0.H = (k0.H + 0.025 * ndi.gaussian_filter(M, 0.3 / CELL)).astype(np.float32)
+    ex.append(dict(ch=0, key=True, st=k0, label='K0 whole'))
+    # I: five people each feel one part of it
+    st = k0
+    # five far-apart fragments, across both gears: no one person feels more than one part
+    cen = np.array([[(X * F).sum() / F.sum(), (Y * F).sum() / F.sum()] for F in Fs])
+    first = [int(np.argmin(cen[:, 0]))]
+    while len(first) < 5:
+        first.append(int(np.argmax(np.min([np.hypot(*(cen - cen[q]).T) for q in first], axis=0))))
+    for n, q in enumerate(first):
         for s in (0.5, 1.0):
-            f = press(st, x, y, rot=rot, pig=pig, amount=amt * 2.6, s=s, seed=100 + i)
-            ex.append(dict(ch=1, key=False, st=f, label=f'T1 press {i + 1} s={s}'))
+            f = dent(st, Fs[q], DEPTH, s, PIGS[q % 6], 0.95, seed=100 + q)
+            ex.append(dict(ch=1, key=False, st=f, label=f'T1 mark {n + 1} s={s}'))
         st = f
-    ex[-1]['key'] = True
-    ex[-1]['label'] = 'K1 impressions'
+    ex[-1].update(key=True, label='K1 partial marks')
     K1 = st
-    # T2: smoothed over, six exposures
-    for j, s in enumerate((0.16, 0.32, 0.5, 0.68, 0.85, 1.0)):
-        ex.append(dict(ch=2, key=s == 1.0, st=smooth_over(K1, s), label=('K2 smoothed' if s == 1 else f'T2 s={s}')))
+    # II: smoothed over ... and it cracks back open along the old marks
+    for s in (0.3, 0.6, 1.0):
+        ex.append(dict(ch=2, key=False, st=smooth_over(K1, s), label=f'T2 smooth s={s}'))
+    sm = ex[-1]['st']
+    F1 = np.maximum.reduce([Fs[q] for q in first])
+    for s in (0.35, 0.7, 1.0):
+        ex.append(dict(ch=2, key=s == 1.0, st=cracks(sm, F1, s), label=('K2 cracked' if s == 1.0 else f'T2 crack s={s}')))
     K2 = ex[-1]['st']
-    # T3: many impressions, kept — two presses land per exposure, one still sinking
-    mp = many_presses()
+    # III: every mark is kept — the first ones re-open, the rest arrive — then plaster is poured
     st = K2
-    for e in range(9):
-        a, b = mp[2 * e], mp[2 * e + 1]
-        kw = dict(depth=0.17, rim=0.1, elong=1.25, curv=0.7, pool_r=0.2, drag_k=0.0)  # shallow open ovals: marks, not beads (critic r2)
-        f = press(st, a[0], a[1], r=a[5], rot=a[2], pig=a[3], amount=a[4], seed=200 + 2 * e, **kw)
-        st_next = press(f, b[0], b[1], r=b[5], rot=b[2], pig=b[3], amount=b[4], seed=201 + 2 * e, **kw)
-        shown = press(f, b[0], b[1], r=b[5], rot=b[2], pig=b[3], amount=b[4], seed=201 + 2 * e, s=0.5, **kw) if e < 8 else st_next
-        ex.append(dict(ch=3, key=e == 8, st=shown, label=('K3 many' if e == 8 else f'T3 e={e}')))
-        st = st_next
-    K3 = st
-    # T4: the hollow forms
-    for j, s in enumerate(np.linspace(0.1, 1.0, 10)):
-        ex.append(dict(ch=4, key=j == 9, st=pinch(K3, float(s)), label=('K4 hollow' if j == 9 else f'T4 s={s:.2f}')))
+    for q in first:
+        st = dent(st, Fs[q], DEPTH * 0.6, 1.0, PIGS[q % 6], 0.5, seed=300 + q)
+    ex.append(dict(ch=3, key=False, st=st, label='T3 reopened'))
+    rest = [q for q in range(len(Fs)) if q not in first]
+    for e in range(5):
+        a, b = rest[2 * e], rest[2 * e + 1]
+        f = dent(st, Fs[a], DEPTH, 1.0, PIGS[a % 6], 0.9, seed=200 + a)
+        ex.append(dict(ch=3, key=False, st=dent(f, Fs[b], DEPTH, 0.5, PIGS[b % 6], 0.9, seed=200 + b), label=f'T3 marks e={e}'))
+        st = dent(f, Fs[b], DEPTH, 1.0, PIGS[b % 6], 0.9, seed=200 + b)
+    marked = st
+    trace = np.stack([ndi.gaussian_filter(marked.A[..., c], 0.06 / CELL) for c in range(3)], -1)
+    for s in (0.4, 0.75, 1.0):
+        ex.append(dict(ch=3, key=s == 1.0, st=pour(marked, M, S0, DEPTH, s), label=('K3 poured' if s == 1.0 else f'T3 pour s={s}')))
+    K3 = ex[-1]['st']
+    # IV: the mould falls away: the shape that made the marks
+    for j, s in enumerate(np.linspace(0.125, 1.0, 8)):
+        ex.append(dict(ch=4, key=j == 7, st=unmould(K3, M, S0, trace, float(s)), label=('K4 the cast' if j == 7 else f'T4 s={s:.2f}')))
+    K4 = ex[-1]['st']
+    # close: the whole lump becomes RITON's mark
+    R = r_mark()
+    for j, s in enumerate(np.linspace(0.125, 1.0, 8)):
+        ex.append(dict(ch=6, key=j == 7, st=to_r(K4, M, R, float(s)), label=('K5 the R' if j == 7 else f'T5 s={s:.2f}')))
     return ex
 
 
 def camera(i, n_total, ex):
-    """Stepped camera: low and close on the whole lump, rising to look into the hollow."""
+    """Stepped camera: low and close on the whole lump, rising to look down on the cast and the mark."""
     ch = ex[i]['ch']
     t4 = [j for j, e in enumerate(ex) if e['ch'] == 4]
-    f = 0.0 if ch < 4 else (t4.index(i) + 1) / len(t4)
-    el = 30 + 18 * f
-    az = -96 + 14 * f
-    return dict(el=round(el, 2), az=round(az, 2), dist=46 - 3 * f, target=[0.2, 0.1, 1.0 - 0.3 * f])
+    f = 0.0 if ch < 4 else 1.0 if ch == 6 else (t4.index(i) + 1) / len(t4)
+    el = 30 + 26 * f + (8 if ch == 6 else 0)  # the R is read from higher up
+    az = -96 + 6 * f
+    return dict(el=round(el, 2), az=round(az, 2), dist=46 - 4 * f, target=[0.1, 0.0, 1.0 - 0.2 * f])
 
 
 def main(sheet=False):

@@ -1,5 +1,5 @@
 /* RITON — Impressions. One material (raw stoneware clay, rendered), one page colour, one accent
-   taken from the RITON logo. Type: Gloock (display), Instrument Sans (text and labels). */
+   taken from the RITON logo. Type: Funnel Display 800 (display: wide, heavy, soft-cornered, like a word pressed out of clay), Instrument Sans (text and labels). */
 :root {
   --bone: #EEE9E1;   /* page */
   --stone: #E3DCD1;  /* quiet band */
@@ -8,7 +8,7 @@
   --steel: #2E5D6D;  /* RITON logo, darkened for text: 6.0:1 */
   --terra: #8F3F24;  /* the pattern's fired colour, from the clay film: 5.98:1 on bone, 5.31:1 on stone */
   --rule: rgba(31, 28, 25, .16);
-  --serif: 'Gloock', 'Iowan Old Style', Georgia, serif;
+  --display: 'Funnel Display Variable', 'Arial Black', system-ui, sans-serif;
   --sans: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --gut: clamp(1.25rem, 4vw, 3.5rem);
   --max: 84rem;
@@ -53,8 +53,8 @@ p { margin: 0; }
 }
 .fig b { font-weight: 650; color: var(--ink); letter-spacing: .04em; }
 
-.h1 { font: 400 clamp(2.4rem, 1rem + 3.5vw, 4.5rem)/1.02 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
-.h2 { font: 400 clamp(2rem, 1.1rem + 2.7vw, 3.6rem)/1.04 var(--serif); letter-spacing: -.008em; text-wrap: balance; }
+.h1 { font: 800 clamp(2.3rem, .9rem + 3.3vw, 4.25rem)/1 var(--display); letter-spacing: -.025em; text-wrap: balance; }
+.h2 { font: 800 clamp(1.9rem, 1rem + 2.5vw, 3.3rem)/1.02 var(--display); letter-spacing: -.022em; text-wrap: balance; }
 .h3 { font: 600 1.125rem/1.3 var(--sans); letter-spacing: -.005em; }
 .lede { font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.55; color: var(--ink); max-width: 34em; text-wrap: pretty; }
 .muted { color: var(--muted); }
